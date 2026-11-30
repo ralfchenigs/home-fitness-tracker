@@ -227,6 +227,31 @@ function callGeminiCoach_(recentLogsText, targetDate) {
 }
 
 /**
+ * 一鍵自動建立週三、週五早上 08:00-09:00 (台北時間) 的排程觸發條件
+ * 使用方式：在 Apps Script 編輯器上方選取 setupWeeklyTriggers 並按「執行」即可
+ */
+function setupWeeklyTriggers() {
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (t.getHandlerFunction() === 'morningCheckIn') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('morningCheckIn')
+    .timeBased()
+    .onWeekDay(ScriptApp.WeekDay.WEDNESDAY)
+    .atHour(8)
+    .inTimezone('Asia/Taipei')
+    .create();
+  ScriptApp.newTrigger('morningCheckIn')
+    .timeBased()
+    .onWeekDay(ScriptApp.WeekDay.FRIDAY)
+    .atHour(8)
+    .inTimezone('Asia/Taipei')
+    .create();
+  Logger.log('✅ 已自動建立每週三、週五早上 08:00-09:00 的 morningCheckIn 排程！');
+}
+
+/**
  * 手動測試用：可在 Apps Script 編輯器上方選取此函式並按「執行」，測試寄信與 Gemini 是否正常
  */
 function testMorningCheckIn() {
