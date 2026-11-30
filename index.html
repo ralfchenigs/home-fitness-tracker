@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>專屬居家重訓追蹤</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1e293b;
+      --border: #2a3950;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dim: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.16);
+      --blue: #38bdf8;
+      --blue-dim: rgba(56, 189, 248, 0.15);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--primary-dim);
+      color: var(--primary);
+    }
+
+    .badge.warn {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    main {
+      padding: 14px 16px 24px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Segmented control */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #052e16;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 12px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.25s ease;
+    }
+
+    /* Rest Timer */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .timer-display {
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--blue);
+      min-width: 72px;
+    }
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+
+    /* Exercise Item */
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ex-card.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .ex-card.skipped {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .ex-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      font-size: 1rem;
+      font-weight: 800;
+      transition: all 0.15s;
+    }
+    .ex-card.done .check-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #052e16;
+    }
+
+    .ex-info {
+      flex: 1;
+    }
+    .ex-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+    .ex-card.done .ex-name {
+      color: #6ee7b7;
+    }
+    .ex-target {
+      font-size: 0.82rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .ex-tip {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .ex-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .mini-chip {
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mini-chip.selected {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    /* RPE buttons */
+    .rpe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .rpe-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .rpe-btn small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .rpe-btn.active-easy {
+      border-color: var(--blue);
+      background: var(--blue-dim);
+      color: var(--blue);
+    }
+    .rpe-btn.active-good {
+      border-color: var(--primary);
+      background: var(--primary-dim);
+      color: var(--primary);
+    }
+    .rpe-btn.active-hard {
+      border-color: var(--danger);
+      background: var(--danger-dim);
+      color: #fca5a5;
+    }
+
+    textarea, input[type="text"], input[type="date"], input[type="url"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #052e16;
+      font-size: 0.98rem;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-danger-sm {
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: var(--danger-dim);
+      color: #fca5a5;
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Stats & Coach */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .coach-box {
+      border-left: 4px solid var(--primary);
+      background: rgba(16, 185, 129, 0.08);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .coach-box.warn {
+      border-left-color: var(--amber);
+      background: var(--amber-dim);
+    }
+    .coach-box.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-dim);
+    }
+
+    .history-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(21, 30, 50, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      padding: 6px 0 env(safe-area-inset-bottom, 6px);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn span.icon {
+      font-size: 1.2rem;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      border-top: 1px solid var(--border);
+      padding: 18px 16px 28px;
+    }
+    .ladder-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .ladder-opt:hover {
+      border-color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>💪 居家重訓追蹤</h1>
+      <span id="syncBadge" class="badge warn">僅本機儲存</span>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <main>
+      <!-- TAB 1: TODAY -->
+      <section id="tab-today" class="tab-panel active">
+        <div class="card">
+          <div class="section-title">
+            <span>選擇今日菜單</span>
+            <input type="date" id="workoutDate" style="width:auto; padding:4px 8px; font-size:0.8rem;" />
+          </div>
+          <div class="seg-group" id="menuSelector">
+            <button class="seg-btn active" data-menu="A">A 菜單(基礎)</button>
+            <button class="seg-btn" data-menu="B">B 菜單(變化)</button>
+            <button class="seg-btn" data-menu="MIN">10分保底</button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progressLabel">完成進度：0 / 5</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rest Timer -->
+        <div class="card">
+          <div class="section-title" style="margin-bottom:6px;">
+            <span>⏱️ 組間休息計時器</span>
+            <span style="font-size:0.74rem;">時間到會提示音</span>
+          </div>
+          <div class="timer-bar">
+            <div id="timerDisplay" class="timer-display">00:00</div>
+            <div class="timer-btns">
+              <button class="pill-btn" onclick="startTimer(45)">45秒</button>
+              <button class="pill-btn" onclick="startTimer(60)">60秒</button>
+              <button class="pill-btn" onclick="startTimer(90)">90秒</button>
+              <button class="pill-btn" onclick="stopTimer()">重設</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise Checklist -->
+        <div id="exerciseList"></div>
+
+        <!-- Post-Workout Feedback -->
+        <div class="card">
+          <div class="section-title"><span>訓練後強度感受（RPE）</span></div>
+          <div class="rpe-grid">
+            <button class="rpe-btn" data-rpe="4" onclick="selectRpe(4, this)">
+              太輕鬆
+              <small>RPE 1-5 (可加量)</small>
+            </button>
+            <button class="rpe-btn active-good" data-rpe="7" onclick="selectRpe(7, this)">
+              剛剛好
+              <small>RPE 6-8 (很理想)</small>
+            </button>
+            <button class="rpe-btn" data-rpe="9" onclick="selectRpe(9, this)">
+              太吃力
+              <small>RPE 9-10 (需減量)</small>
+            </button>
+          </div>
+
+          <div class="section-title"><span>意見回饋 / 身體感受備註</span></div>
+          <textarea id="workoutNotes" rows="2" placeholder="例如：今天左肩有點緊、伏地挺身最後兩下比較吃力..."></textarea>
+
+          <button class="btn-primary" onclick="saveWorkout()">✅ 完成並儲存今日紀錄</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: MENU EDITOR -->
+      <section id="tab-menus" class="tab-panel">
+        <div class="card">
+          <div class="section-title"><span>編輯訓練菜單</span></div>
+          <div class="seg-group" style="grid-template-columns: repeat(2, 1fr);" id="editMenuSelector">
+            <button class="seg-btn active" data-menu="A" onclick="switchEditMenu('A')">編輯 A 菜單</button>
+            <button class="seg-btn" data-menu="B" onclick="switchEditMenu('B')">編輯 B 菜單</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin:10px 0 0;">
+            💡 點選動作上的「升降階替換」，可一鍵從動作階梯庫換成更簡單或更進階的動作。
+          </p>
+        </div>
+
+        <div id="menuEditorList"></div>
+
+        <div class="card">
+          <div class="section-title"><span>➕ 新增動作到此菜單</span></div>
+          <input type="text" id="newExName" placeholder="動作名稱（例如：啞鈴上斜臥推）" style="margin-bottom:8px;" />
+          <input type="text" id="newExTarget" placeholder="組數與次數（例如：2 輪 × 10-12 下 | 啞鈴 5kg）" style="margin-bottom:8px;" />
+          <input type="text" id="newExTip" placeholder="動作提醒（例如：椅背調 30 度，手肘不外張）" style="margin-bottom:8px;" />
+          <button class="btn-primary" style="margin-top:4px;" onclick="addNewExercise()">加入菜單</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: COACH & STATS -->
+      <section id="tab-coach" class="tab-panel">
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val" id="statWeekCount">0/2</div>
+            <div class="stat-lbl">本週目標達成</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statTotalCount">0</div>
+            <div class="stat-lbl">累計訓練次數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAvgRate">-</div>
+            <div class="stat-lbl">近期平均完成率</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>🧠 智能教練強度診斷</span></div>
+          <div id="coachDiagnosis"></div>
+          <button class="btn-secondary" onclick="copyWeeklyReport()">📋 一鍵複製近期報告（貼給 AI 教練）</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>📅 歷史訓練紀錄</span></div>
+          <div id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYNC & SETTINGS -->
+      <section id="tab-sync" class="tab-panel">
+        <div class="card">
+          <div class="section-title"><span>☁️ Google 試算表 & 隔天早上 AI 自動回饋</span></div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0;">
+            貼上你在 Google Apps Script 部署的「網頁應用程式 URL」，每次儲存紀錄就會自動同步到你的 Google 試算表，讓週三/週五早上的排程讀取並寄信給你。
+          </p>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
+          <button class="btn-primary" style="margin-top:4px;" onclick="saveGasUrl()">儲存雲端網址</button>
+          <button class="btn-secondary" onclick="testGasConnection()">🔌 測試雲端連線</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>💾 資料備份與還原</span></div>
+          <button class="btn-secondary" style="margin-top:0;" onclick="exportBackup()">匯出 JSON 備份檔</button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">匯入 JSON 備份檔</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          <button class="btn-secondary" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="resetDefaultMenus()">恢復預設 A / B 菜單</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('today', this)">
+        <span class="icon">📋</span>
+        <span>今日訓練</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('menus', this)">
+        <span class="icon">✏️</span>
+        <span>菜單管理</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('coach', this)">
+        <span class="icon">🧠</span>
+        <span>教練評估</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('sync', this)">
+        <span class="icon">☁️</span>
+        <span>雲端設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Progression Ladder Modal -->
+  <div id="ladderModal" class="modal-backdrop" onclick="if(event.target===this) closeLadderModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-size:1rem;">選擇替換動作（由易到難）</strong>
+        <button class="pill-btn" onclick="closeLadderModal()">關閉</button>
+      </div>
+      <div id="ladderOptions"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'home_fitness_tracker_v1';
+
+    const PROGRESSION_LADDERS = {
+      '上肢推(胸肩)': [
+        { name: '扶牆伏地挺身', target: '2 輪 × 10-12 下 | 徒手', tip: '最護肩入門，身體保持一直線' },
+        { name: '扶桌/沙發伏地挺身', target: '2 輪 × 10-12 下 | 徒手(偏下胸)', tip: '手肘往身體斜後方夾 45 度' },
+        { name: '跪姿伏地挺身', target: '2 輪 × 8-12 下 | 瑜珈墊', tip: '膝蓋著地，核心收緊不塌腰' },
+        { name: '地板啞鈴臥推', target: '2-3 輪 × 10-12 下 | 啞鈴', tip: '手肘碰地即停，安全保護肩膀' },
+        { name: '上斜啞鈴臥推', target: '3 輪 × 10-12 下 | 重訓椅 30-45°', tip: '專攻上胸，下放慢 2 秒' },
+        { name: '標準伏地挺身', target: '3 輪 × 8-12 下 | 徒手', tip: '胸口靠近地面再推起' }
+      ],
+      '下肢推(臀腿)': [
+        { name: '椅子深蹲', target: '2 輪 × 10-12 下 | 椅子輔助', tip: '臀部輕觸椅面即站起，最保護膝蓋' },
+        { name: '徒手深蹲', target: '2-3 輪 × 12-15 下 | 徒手', tip: '膝蓋對齊腳尖，重心放腳掌中後段' },
+        { name: '高腳杯深蹲', target: '3 輪 × 10-12 下 | 單顆啞鈴', tip: '雙手捧啞鈴於胸前，挺胸下蹲' },
+        { name: '保加利亞分腿蹲', target: '3 輪 × 8-10 下/邊 | 椅面輔助', tip: '單腳強化臀腿與平衡感' }
+      ],
+      '上肢拉(背部)': [
+        { name: '俯臥 Y-T-W 伸展', target: '2 輪 × 10 下 | 徒手趴姿', tip: '改善圓肩，肩胛骨往中間夾' },
+        { name: '彈力帶坐姿划船', target: '2-3 輪 × 12-15 下 | 彈力帶', tip: '不聳肩，手肘往後拉到腰側' },
+        { name: '單臂啞鈴划船', target: '3 輪 × 10-12 下/邊 | 啞鈴+椅子', tip: '單手撐椅面護腰，用背肌把啞鈴拉向髖部' }
+      ],
+      '下肢拉(臀腿後側)': [
+        { name: '雙腳臀橋', target: '2 輪 × 12-15 下 | 瑜珈墊', tip: '用臀部發力頂高骨盆，勿用下背硬拱' },
+        { name: '單腳臀橋', target: '2-3 輪 × 10 下/邊 | 瑜珈墊', tip: '左右平衡發力，穩定骨盆' },
+        { name: '啞鈴羅馬尼亞硬舉', target: '3 輪 × 10-12 下 | 雙手啞鈴', tip: '屁股往後推、微屈膝、背部打直' }
+      ],
+      '核心穩定': [
+        { name: '死蟲式 (Dead Bug)', target: '2 輪 × 8-10 邊 | 瑜珈墊', tip: '下背全程貼緊地面，動作越慢越有效' },
+        { name: '鳥狗式 (Bird-Dog)', target: '2 輪 × 8-10 邊 | 瑜珈墊', tip: '對側手腳延伸，骨盆不歪斜' },
+        { name: '棒式 (Plank)', target: '2-3 輪 × 30-45 秒 | 瑜珈墊', tip: '夾緊臀部與腹部，不塌腰' }
+      ]
+    };
+
+    const DEFAULT_MENUS = {
+      A: [
+        { id: 'a1', category: '下肢推(臀腿)', name: '椅子深蹲', target: '2 輪 × 10-12 下 | 椅子輔助', tip: '臀部輕觸椅面就站起，保護膝蓋' },
+        { id: 'a2', category: '上肢推(胸肩)', name: '扶桌/沙發伏地挺身', target: '2 輪 × 8-12 下 | 徒手(偏下胸)', tip: '手肘斜夾 45 度，不要外張傷肩' },
+        { id: 'a3', category: '下肢拉(臀腿後側)', name: '雙腳臀橋', target: '2 輪 × 12-15 下 | 瑜珈墊', tip: '用臀部發力頂高，勿拱下背' },
+        { id: 'a4', category: '上肢拉(背部)', name: '彈力帶坐姿划船', target: '2 輪 × 12-15 下 | 彈力帶(或俯臥Y-T-W)', tip: '肩胛骨往中間夾緊，不聳肩' },
+        { id: 'a5', category: '核心穩定', name: '死蟲式 (Dead Bug)', target: '2 輪 × 8-10 邊 | 瑜珈墊', tip: '下背全程貼緊地面，護腰核心' }
+      ],
+      B: [
+        { id: 'b1', category: '下肢推(臀腿)', name: '徒手深蹲（慢下 3 秒）', target: '2 輪 × 10-12 下 | 徒手', tip: '下蹲放慢 3 秒，提升肌肉控制力' },
+        { id: 'b2', category: '上肢推(胸肩)', name: '腳墊高伏地挺身 / 地板啞鈴臥推', target: '2 輪 × 8-12 下 | 偏上胸/平胸', tip: '若用啞鈴，手肘碰地即停保護肩膀' },
+        { id: 'b3', category: '下肢拉(臀腿後側)', name: '單腳臀橋 或 啞鈴硬舉', target: '2 輪 × 10 下/邊 | 瑜珈墊/啞鈴', tip: '保持骨盆水平，感受大腿後側拉伸' },
+        { id: 'b4', category: '上肢拉(背部)', name: '單臂啞鈴划船', target: '2 輪 × 10-12 下/邊 | 啞鈴+椅子', tip: '單手撐穩椅子護腰，專注背部發力' },
+        { id: 'b5', category: '核心穩定', name: '棒式 (Plank)', target: '2 輪 × 30 秒 | 瑜珈墊', tip: '肚子與屁股收緊，身體呈一直線' }
+      ]
+    };
+
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let state = loadState();
+    let currentMenuKey = 'A'; // 'A' | 'B' | 'MIN'
+    let editMenuKey = 'A';
+    let sessionChecks = {}; // { [exId]: { status: 'done' | 'missed' | 'pending', reason: '' } }
+    let selectedRpe = 7;
+    let timerInterval = null;
+    let timerRemaining = 0;
+    let ladderTarget = null; // { menuKey, index }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            menus: parsed.menus || JSON.parse(JSON.stringify(DEFAULT_MENUS)),
+            logs: parsed.logs || [],
+            gasUrl: parsed.gasUrl || ''
+          };
+        }
+      } catch (e) {}
+      return {
+        menus: JSON.parse(JSON.stringify(DEFAULT_MENUS)),
+        logs: [],
+        gasUrl: ''
+      };
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSyncBadge();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById('syncBadge');
+      if (state.gasUrl) {
+        badge.textContent = '☁️ 已連結試算表';
+        badge.className = 'badge';
+      } else {
+        badge.textContent = '僅本機儲存';
+        badge.className = 'badge warn';
+      }
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (tabName === 'menus') renderMenuEditor();
+      if (tabName === 'coach') renderCoachAndStats();
+    }
+
+    // Menu selector on Today tab
+    document.getElementById('menuSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      document.querySelectorAll('#menuSelector .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMenuKey = btn.dataset.menu;
+      sessionChecks = {};
+      renderTodayExercises();
+    });
+
+    function getActiveExercises() {
+      if (currentMenuKey === 'MIN') {
+        return state.menus.A.map(ex => ({
+          ...ex,
+          target: ex.target.replace(/2-3 輪|2 輪|3 輪/g, '1 輪(保底)')
+        }));
+      }
+      return state.menus[currentMenuKey] || [];
+    }
+
+    function renderTodayExercises() {
+      const list = document.getElementById('exerciseList');
+      const exercises = getActiveExercises();
+      list.innerHTML = '';
+
+      exercises.forEach(ex => {
+        const st = sessionChecks[ex.id] || { status: 'pending', reason: '' };
+        const card = document.createElement('div');
+        card.className = `ex-card ${st.status === 'done' ? 'done' : st.status === 'missed' ? 'skipped' : ''}`;
+
+        const reasons = ['沒時間', '太累了', '關節微痠'];
+        const reasonChips = reasons.map(r =>
+          `<button class="mini-chip ${st.status === 'missed' && st.reason === r ? 'selected' : ''}" onclick="markMissed('${ex.id}', '${r}')">${r}</button>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="ex-top" onclick="toggleExercise('${ex.id}')">
+            <div class="check-circle">${st.status === 'done' ? '✓' : ''}</div>
+            <div class="ex-info">
+              <div class="ex-name">${escapeHtml(ex.name)}</div>
+              <div class="ex-target">${escapeHtml(ex.target)}</div>
+              <div class="ex-tip">💡 ${escapeHtml(ex.tip)}</div>
+            </div>
+          </div>
+          <div class="ex-actions">
+            <span style="font-size:0.74rem; color:var(--text-muted); margin-right:auto; align-self:center;">沒做到的話標記原因：</span>
+            ${reasonChips}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function toggleExercise(id) {
+      const cur = sessionChecks[id]?.status || 'pending';
+      sessionChecks[id] = {
+        status: cur === 'done' ? 'pending' : 'done',
+        reason: ''
+      };
+      renderTodayExercises();
+    }
+
+    function markMissed(id, reason) {
+      const cur = sessionChecks[id];
+      if (cur && cur.status === 'missed' && cur.reason === reason) {
+        sessionChecks[id] = { status: 'pending', reason: '' };
+      } else {
+        sessionChecks[id] = { status: 'missed', reason };
+      }
+      renderTodayExercises();
+    }
+
+    function updateProgress() {
+      const exercises = getActiveExercises();
+      const total = exercises.length || 1;
+      const doneCount = exercises.filter(ex => sessionChecks[ex.id]?.status === 'done').length;
+      const pct = Math.round((doneCount / total) * 100);
+      document.getElementById('progressLabel').textContent = `完成進度：${doneCount} / ${exercises.length}`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    function selectRpe(val, btn) {
+      selectedRpe = val;
+      document.querySelectorAll('.rpe-btn').forEach(b => {
+        b.classList.remove('active-easy', 'active-good', 'active-hard');
+      });
+      if (val <= 5) btn.classList.add('active-easy');
+      else if (val <= 8) btn.classList.add('active-good');
+      else btn.classList.add('active-hard');
+    }
+
+    // Rest Timer
+    function startTimer(sec) {
+      stopTimer();
+      timerRemaining = sec;
+      renderTimer();
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        renderTimer();
+        if (timerRemaining <= 0) {
+          stopTimer();
+          playBeep();
+          showToast('⏱️ 休息時間到！準備下一組');
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = 0;
+      renderTimer();
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const s = String(timerRemaining % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    async function saveWorkout() {
+      const exercises = getActiveExercises();
+      const completed = [];
+      const missed = [];
+
+      exercises.forEach(ex => {
+        const st = sessionChecks[ex.id];
+        if (st && st.status === 'done') {
+          completed.push(ex.name);
+        } else {
+          const reasonTag = st && st.reason ? `(${st.reason})` : '(未勾選)';
+          missed.push(`${ex.name}${reasonTag}`);
+        }
+      });
+
+      if (completed.length === 0 && !confirm('你目前沒有勾選任何完成的動作，確定要送出紀錄嗎？')) {
+        return;
+      }
+
+      const completionRate = Math.round((completed.length / (exercises.length || 1)) * 100);
+      const dateStr = document.getElementById('workoutDate').value || getLocalDateStr();
+      const notes = document.getElementById('workoutNotes').value.trim();
+      const menuLabel = currentMenuKey === 'A' ? 'A 菜單(基礎)' : currentMenuKey === 'B' ? 'B 菜單(變化)' : '10分鐘保底模式';
+
+      const record = {
+        id: Date.now(),
+        date: dateStr,
+        menuName: menuLabel,
+        completed,
+        missed,
+        completionRate,
+        rpe: selectedRpe,
+        notes
+      };
+
+      state.logs.unshift(record);
+      persistState();
+
+      // Clear notes & checks
+      document.getElementById('workoutNotes').value = '';
+      sessionChecks = {};
+      renderTodayExercises();
+
+      if (state.gasUrl) {
+        showToast('正在同步到 Google 試算表...');
+        try {
+          const res = await fetch(state.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          });
+          const data = await res.json();
+          if (data.status === 'ok') {
+            showToast('✅ 已儲存並同步到 Google 試算表！');
+          } else {
+            showToast('⚠️ 本機已儲存，但雲端回應異常');
+          }
+        } catch (err) {
+          showToast('⚠️ 本機已儲存，雲端同步失敗（請檢查網址）');
+        }
+      } else {
+        showToast('✅ 已儲存到本地紀錄！');
+      }
+    }
+
+    // Menu Editor
+    function switchEditMenu(key) {
+      editMenuKey = key;
+      document.querySelectorAll('#editMenuSelector .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.menu === key);
+      });
+      renderMenuEditor();
+    }
+
+    function renderMenuEditor() {
+      const container = document.getElementById('menuEditorList');
+      const list = state.menus[editMenuKey] || [];
+      container.innerHTML = '';
+
+      list.forEach((ex, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="badge">${escapeHtml(ex.category || '自訂動作')}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="pill-btn" onclick="openLadderModal('${editMenuKey}', ${idx})">🔄 升降階替換</button>
+              <button class="btn-danger-sm" onclick="deleteExercise('${editMenuKey}', ${idx})">刪除</button>
+            </div>
+          </div>
+          <input type="text" value="${escapeHtml(ex.name)}" onchange="updateExField('${editMenuKey}', ${idx}, 'name', this.value)" style="margin-bottom:6px; font-weight:700;" />
+          <input type="text" value="${escapeHtml(ex.target)}" onchange="updateExField('${editMenuKey}', ${idx}, 'target', this.value)" style="margin-bottom:6px; font-size:0.84rem;" />
+          <input type="text" value="${escapeHtml(ex.tip)}" onchange="updateExField('${editMenuKey}', ${idx}, 'tip', this.value)" style="font-size:0.8rem; color:var(--text-muted);" />
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateExField(menuKey, idx, field, val) {
+      state.menus[menuKey][idx][field] = val.trim();
+      persistState();
+      showToast('已更新菜單內容');
+      renderTodayExercises();
+    }
+
+    function deleteExercise(menuKey, idx) {
+      if (!confirm('確定要從此菜單移除這個動作嗎？')) return;
+      state.menus[menuKey].splice(idx, 1);
+      persistState();
+      renderMenuEditor();
+      renderTodayExercises();
+    }
+
+    function addNewExercise() {
+      const name = document.getElementById('newExName').value.trim();
+      const target = document.getElementById('newExTarget').value.trim() || '2 輪 × 10 下';
+      const tip = document.getElementById('newExTip').value.trim() || '動作控制放慢，注意關節不痛';
+      if (!name) {
+        showToast('請輸入動作名稱');
+        return;
+      }
+      state.menus[editMenuKey].push({
+        id: 'custom_' + Date.now(),
+        category: '自訂動作',
+        name,
+        target,
+        tip
+      });
+      persistState();
+      document.getElementById('newExName').value = '';
+      document.getElementById('newExTarget').value = '';
+      document.getElementById('newExTip').value = '';
+      renderMenuEditor();
+      renderTodayExercises();
+      showToast('✅ 已加入菜單');
+    }
+
+    function openLadderModal(menuKey, idx) {
+      ladderTarget = { menuKey, idx };
+      const ex = state.menus[menuKey][idx];
+      const cat = ex.category;
+      const optionsBox = document.getElementById('ladderOptions');
+      optionsBox.innerHTML = '';
+
+      const cats = PROGRESSION_LADDERS[cat] ? [cat] : Object.keys(PROGRESSION_LADDERS);
+      cats.forEach(c => {
+        const h = document.createElement('div');
+        h.style.cssText = 'font-size:0.8rem; color:var(--primary); font-weight:700; margin:8px 0 6px;';
+        h.textContent = `📌 ${c}`;
+        optionsBox.appendChild(h);
+
+        PROGRESSION_LADDERS[c].forEach((opt, level) => {
+          const btn = document.createElement('button');
+          btn.className = 'ladder-opt';
+          btn.innerHTML = `
+            <div style="font-weight:700;">Lv.${level + 1} ${escapeHtml(opt.name)}</div>
+            <div style="font-size:0.78rem; color:var(--blue);">${escapeHtml(opt.target)}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(opt.tip)}</div>
+          `;
+          btn.onclick = () => {
+            state.menus[menuKey][idx] = {
+              ...state.menus[menuKey][idx],
+              category: c,
+              name: opt.name,
+              target: opt.target,
+              tip: opt.tip
+            };
+            persistState();
+            closeLadderModal();
+            renderMenuEditor();
+            renderTodayExercises();
+            showToast(`已替換為：${opt.name}`);
+          };
+          optionsBox.appendChild(btn);
+        });
+      });
+
+      document.getElementById('ladderModal').classList.add('open');
+    }
+
+    function closeLadderModal() {
+      document.getElementById('ladderModal').classList.remove('open');
+    }
+
+    // Coach & Stats
+    function renderCoachAndStats() {
+      const logs = state.logs;
+      document.getElementById('statTotalCount').textContent = logs.length;
+
+      // This week count (Mon-Sun)
+      const now = new Date();
+      const day = now.getDay() || 7; // 1..7
+      const monday = new Date(now);
+      monday.setHours(0, 0, 0, 0);
+      monday.setDate(now.getDate() - day + 1);
+      const mondayStr = getLocalDateStr(monday);
+
+      const thisWeekCount = logs.filter(l => l.date >= mondayStr).length;
+      document.getElementById('statWeekCount').textContent = `${thisWeekCount}/2`;
+
+      const recent = logs.slice(0, 4);
+      if (recent.length > 0) {
+        const avg = Math.round(recent.reduce((acc, l) => acc + (l.completionRate || 0), 0) / recent.length);
+        document.getElementById('statAvgRate').textContent = `${avg}%`;
+      } else {
+        document.getElementById('statAvgRate').textContent = '-';
+      }
+
+      // Diagnosis
+      const diagBox = document.getElementById('coachDiagnosis');
+      if (logs.length === 0) {
+        diagBox.innerHTML = `<div class="coach-box">👋 還沒有訓練紀錄喔！完成第一次訓練並打卡後，我會根據你的完成率與 RPE 強度幫你診斷是否該調整菜單。</div>`;
+      } else {
+        const cards = [];
+        const latest2 = logs.slice(0, 2);
+
+        if (latest2.length >= 2 && latest2.every(l => l.completionRate === 100 && l.rpe <= 5)) {
+          cards.push(`<div class="coach-box">🚀 <strong>強度偏輕鬆（可進階）</strong>：你已經連續 ${latest2.length} 次 100% 達標且 RPE ≤ 5！建議到「菜單管理」把較輕鬆的動作往上一階，或把每組次數多加 2 下。</div>`);
+        } else if (logs[0].rpe >= 9 || (latest2.length >= 2 && latest2.every(l => l.completionRate < 70))) {
+          cards.push(`<div class="coach-box danger">🛡️ <strong>強度偏高或身體較疲勞（建議減量）</strong>：最近出現 RPE ≥ 9 或完成率偏低。46 歲恢復優先，下次建議先用「10 分鐘保底模式」或將吃力的動作降一階，保護關節。</div>`);
+        } else {
+          cards.push(`<div class="coach-box">✅ <strong>目前節奏非常理想！</strong>：完成率與疲勞度都在安全有效的區間（RPE 6-8），繼續維持每週 2 次的節奏即可。</div>`);
+        }
+
+        if (logs.length > 0 && logs.length % 8 === 0) {
+          cards.push(`<div class="coach-box warn">🔄 <strong>4 週週期檢視提醒</strong>：你已累計完成 ${logs.length} 次訓練（約 4 週）！可以檢視哪些動作已經太習慣，到「菜單管理」換個新動作維持新鮮感。</div>`);
+        }
+        diagBox.innerHTML = cards.join('');
+      }
+
+      // History
+      const hist = document.getElementById('historyList');
+      if (logs.length === 0) {
+        hist.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem; margin:0;">尚無紀錄</p>`;
+      } else {
+        hist.innerHTML = logs.slice(0, 15).map(l => `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
+              <span>${escapeHtml(l.date)} · ${escapeHtml(l.menuName)}</span>
+              <span style="color:${l.completionRate >= 80 ? 'var(--primary)' : 'var(--amber)'};">${l.completionRate}% (RPE ${l.rpe})</span>
+            </div>
+            ${l.missed && l.missed.length ? `<div style="font-size:0.78rem; color:var(--amber); margin-top:3px;">未完成：${escapeHtml(l.missed.join('、'))}</div>` : ''}
+            ${l.notes ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">備註：${escapeHtml(l.notes)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    function copyWeeklyReport() {
+      const recent = state.logs.slice(0, 6);
+      if (recent.length === 0) {
+        showToast('目前還沒有紀錄可複製');
+        return;
+      }
+      const lines = ['【我的居家重訓近期紀錄，請幫我健檢強度與菜單】', ''];
+      recent.forEach(l => {
+        lines.push(`- ${l.date}｜${l.menuName}｜完成率 ${l.completionRate}%｜RPE ${l.rpe}/10`);
+        if (l.missed && l.missed.length) lines.push(`  未完成：${l.missed.join('、')}`);
+        if (l.notes) lines.push(`  身體回饋：${l.notes}`);
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('📋 已複製！可直接貼回對話給我分析');
+      }).catch(() => {
+        alert(lines.join('\n'));
+      });
+    }
+
+    // Cloud Sync Settings
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      state.gasUrl = url;
+      persistState();
+      showToast(url ? '✅ 雲端網址已儲存' : '已清除雲端網址');
+    }
+
+    async function testGasConnection() {
+      const url = document.getElementById('gasUrlInput').value.trim() || state.gasUrl;
+      if (!url) {
+        showToast('請先填入 Google Apps Script 網址');
+        return;
+      }
+      showToast('測試連線中...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ping' })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          showToast('🎉 ' + (data.message || '連線成功！'));
+        } else {
+          showToast('⚠️ 連線回應異常：' + (data.message || '未知錯誤'));
+        }
+      } catch (e) {
+        showToast('❌ 無法連線，請確認部署權限是否為「所有人」');
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `fitness-backup-${getLocalDateStr()}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.menus && data.logs) {
+            state = data;
+            persistState();
+            renderTodayExercises();
+            renderMenuEditor();
+            showToast('✅ 備份已成功還原');
+          }
+        } catch (err) {
+          showToast('❌ 檔案格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefaultMenus() {
+      if (!confirm('確定要將 A / B 菜單恢復為預設值嗎？（歷史紀錄不會刪除）')) return;
+      state.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+      persistState();
+      renderMenuEditor();
+      renderTodayExercises();
+      showToast('已恢復預設菜單');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Init
+    document.getElementById('workoutDate').value = getLocalDateStr();
+    document.getElementById('gasUrlInput').value = state.gasUrl || '';
+    updateSyncBadge();
+    renderTodayExercises();
+  </script>
+</body>
+</html>

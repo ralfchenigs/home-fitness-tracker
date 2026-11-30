@@ -1,0 +1,206 @@
+/**
+ * 專屬居家重訓追蹤系統 - Google Apps Script 後端自動化腳本
+ * 
+ * 設定步驟：
+ * 1. 開啟一個新的 Google 試算表，點選上方選單「擴充功能」>「Apps Script」
+ * 2. 將本檔案所有程式碼貼上並儲存
+ * 3. 點選左側齒輪「專案設定」>「指令碼屬性」> 新增屬性：
+ *    - 屬性名稱：GEMINI_API_KEY
+ *    - 值：貼上你在 Google AI Studio 申請的免費版 API Key
+ * 4. 點選右上角「部署」>「新增部署作業」> 類型選「網頁應用程式」
+ *    - 執行身分：我
+ *    - 誰可以存取：所有人
+ *    - 複製產生的「網頁應用程式 URL」，貼到手機網頁的「雲端設定」中
+ * 5. 點選左側鬧鐘「觸發條件」> 新增兩個週計時器：
+ *    - 函式：morningCheckIn | 時間驅動 | 週計時器 | 每週三 | 上午8點到9點
+ *    - 函式：morningCheckIn | 時間驅動 | 週計時器 | 每週五 | 上午8點到9點
+ */
+
+const SHEET_NAME = 'Workouts';
+const GEMINI_MODEL = 'gemini-2.5-flash';
+
+function getOrCreateSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow([
+      '紀錄時間',
+      '運動日期',
+      '菜單類型',
+      '完成項目',
+      '未完成項目',
+      '完成率(%)',
+      'RPE強度(1-10)',
+      '意見回饋與備註'
+    ]);
+    sheet.getRange(1, 1, 1, 8).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+/**
+ * 接收手機網頁傳來的運動紀錄 (使用 text/plain 避免 CORS preflight 問題)
+ */
+function doPost(e) {
+  try {
+    const raw = e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const data = JSON.parse(raw);
+
+    if (data.action === 'ping') {
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'ok', message: '連線成功！Google 試算表已就緒。' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const sheet = getOrCreateSheet_();
+    const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
+    const workoutDate = data.date || Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+
+    sheet.appendRow([
+      nowStr,
+      workoutDate,
+      data.menuName || '',
+      (data.completed || []).join('、'),
+      (data.missed || []).join('、'),
+      data.completionRate != null ? data.completionRate : 0,
+      data.rpe != null ? data.rpe : '',
+      data.notes || ''
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', message: '已成功寫入 Google 試算表' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', service: 'Home Fitness Tracker API' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * 週三、週五早上自動檢查昨晚（週二、週四）的運動狀態並寄出 AI 教練回饋
+ */
+function morningCheckIn() {
+  const sheet = getOrCreateSheet_();
+  const email = Session.getEffectiveUser().getEmail();
+  const tz = 'Asia/Taipei';
+
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const yesterdayStr = Utilities.formatDate(yesterday, tz, 'yyyy-MM-dd');
+  const todayStr = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+
+  const lastRow = sheet.getLastRow();
+  let rows = [];
+  if (lastRow > 1) {
+    rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+  }
+
+  // 尋找昨天是否有紀錄
+  const yesterdayLogs = rows.filter(r => {
+    const d = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : String(r[1]).trim();
+    return d === yesterdayStr;
+  });
+
+  if (yesterdayLogs.length === 0) {
+    // 情況一：昨晚忘了運動或沒有紀錄
+    const subject = `【居家重訓提醒】${yesterdayStr} 昨晚似乎沒運動喔，今天補個 10 分鐘吧！`;
+    const body = [
+      '早安！我是你的 AI 健身追蹤助理。',
+      '',
+      `系統檢查到昨天（${yesterdayStr}）沒有重訓打卡紀錄。`,
+      '沒關係，46 歲最重要的是「不斷線」，不是每次都要完美！',
+      '',
+      '👉 今日補救建議：',
+      '今晚找 10 分鐘，開啟手機健身網頁選「10 分鐘保底模式（只做 1 輪）」，動一動身體流點微汗就算達標！',
+      '',
+      '如果昨晚是因為身體不適或太累休息，也歡迎打開網頁記錄一下原因，我們再一起微調強度。'
+    ].join('\n');
+
+    MailApp.sendEmail(email, subject, body);
+    return;
+  }
+
+  // 情況二：昨晚有運動，整理最近最多 4 次紀錄交給 Gemini 分析
+  const recentRows = rows.slice(-4).map(r => {
+    const d = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : String(r[1]);
+    return `- 日期：${d} | 菜單：${r[2]} | 完成率：${r[5]}% | RPE強度：${r[6]}/10 | 完成：${r[3] || '無'} | 未完成：${r[4] || '無'} | 回饋：${r[7] || '無'}`;
+  }).join('\n');
+
+  const aiFeedback = callGeminiCoach_(recentRows, yesterdayStr);
+  const subject = `【AI 健身早報】${yesterdayStr} 訓練完成！這是你的專屬回饋與調整建議`;
+  const body = [
+    `早安！昨天（${yesterdayStr}）完成運動了，很棒！`,
+    '',
+    '📊 近期訓練紀錄：',
+    recentRows,
+    '',
+    '🧠 AI 教練點評與建議：',
+    aiFeedback,
+    '',
+    `（自動發送日期：${todayStr}）`
+  ].join('\n');
+
+  MailApp.sendEmail(email, subject, body);
+}
+
+/**
+ * 呼叫免費版 Gemini API 生成個人化回饋
+ */
+function callGeminiCoach_(recentLogsText, targetDate) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!apiKey) {
+    return '⚠️ 尚未在 Apps Script 專案設定的「指令碼屬性」中填入 GEMINI_API_KEY，因此無法生成 AI 點評。請先完成設定後再試一次。';
+  }
+
+  const prompt = [
+    '你是一位專門指導 46 歲居家重訓初學者的專業健身教練，語氣溫暖、務實、重視關節保護與長期可持續性。',
+    `請根據以下這位學員截至 ${targetDate} 的近期居家重訓紀錄，給出繁體中文回饋（約 200～300 字）：`,
+    '',
+    recentLogsText,
+    '',
+    '請包含以下三個重點：',
+    '1. 【昨日表現與強度判斷】：根據完成率、未完成項目與 RPE(1-10) 判斷目前強度是「太輕鬆（可加量）」、「剛剛好」還是「太吃力/有風險（需減量）」。',
+    '2. 【未完成項目或意見回饋處理】：針對他沒做到的動作或寫的備註給予具體替代或改善建議。',
+    '3. 【下次菜單微調建議】：明確告訴他下一次訓練該維持現狀、加次數/輪數，還是退階保護關節。'
+  ].join('\n');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.6,
+      maxOutputTokens: 800
+    }
+  };
+
+  try {
+    const res = UrlFetchApp.fetch(url, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    const json = JSON.parse(res.getContentText());
+    if (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) {
+      return json.candidates[0].content.parts.map(p => p.text).join('\n');
+    }
+    return 'Gemini API 回應異常：' + res.getContentText();
+  } catch (err) {
+    return '呼叫 Gemini API 時發生錯誤：' + err.toString();
+  }
+}
+
+/**
+ * 手動測試用：可在 Apps Script 編輯器上方選取此函式並按「執行」，測試寄信與 Gemini 是否正常
+ */
+function testMorningCheckIn() {
+  morningCheckIn();
+}
