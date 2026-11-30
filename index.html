@@ -2,25 +2,35 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>專屬居家重訓追蹤</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KINETIC 46 · 居家重訓追蹤</title>
+  <meta name="description" content="專為居家重訓設計的個人化訓練追蹤與 AI 教練系統" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #151e32;
-      --surface-2: #1e293b;
-      --border: #2a3950;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #10b981;
-      --primary-dim: rgba(16, 185, 129, 0.16);
+      --bg: #090b0e;
+      --surface: #12161e;
+      --surface-elevated: #181d27;
+      --surface-hover: #1e2532;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #a3e635;
+      --accent-soft: rgba(163, 230, 53, 0.14);
+      --accent-text: #0f172a;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.12);
       --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.16);
-      --danger: #ef4444;
-      --danger-dim: rgba(239, 68, 68, 0.16);
-      --blue: #38bdf8;
-      --blue-dim: rgba(56, 189, 248, 0.15);
-      --radius: 14px;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --coral: #f43f5e;
+      --coral-soft: rgba(244, 63, 94, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
 
     * {
@@ -30,88 +40,253 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     }
 
     .app-shell {
-      max-width: 480px;
+      max-width: 460px;
       margin: 0 auto;
       min-height: 100vh;
     }
 
-    header {
+    /* Top App Bar */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(10px);
+      z-index: 30;
+      background: rgba(9, 11, 14, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    header h1 {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
 
-    .badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
       font-weight: 600;
-      background: var(--primary-dim);
-      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
     }
 
-    .badge.warn {
-      background: var(--amber-dim);
-      color: var(--amber);
+    .sync-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .sync-pill.connected {
+      color: var(--accent);
+      border-color: rgba(163, 230, 53, 0.25);
+      background: var(--accent-soft);
+    }
+
+    .sync-pill.connected .dot {
+      background: var(--accent);
     }
 
     main {
-      padding: 14px 16px 24px;
+      padding: 16px 16px 24px;
     }
 
     .tab-panel {
       display: none;
+      animation: fadeSlide 0.22s ease;
     }
+
     .tab-panel.active {
       display: block;
     }
 
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .section-title {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin: 0 0 10px;
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 12px;
     }
 
-    /* Segmented control */
+    .card-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Hero Session Card */
+    .hero-card {
+      background: linear-gradient(155deg, #161c28 0%, #10141d 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .date-chip input[type="date"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0;
+      width: auto;
+      outline: none;
+    }
+
+    /* Circular Progress Ring */
+    .ring-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      min-width: 74px;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 74px;
+      height: 74px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 6;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 194.78;
+      stroke-dashoffset: 194.78;
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-pct {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .ring-sub {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Segmented Control */
     .seg-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--bg);
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.32);
       padding: 4px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -120,303 +295,473 @@
     .seg-btn {
       border: none;
       background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Compact Rest Timer */
+    .timer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--sky-soft);
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-display {
+      font-size: 1.32rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .timer-caption {
+      font-size: 0.7rem;
       color: var(--text-muted);
-      padding: 9px 6px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .timer-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
     }
 
-    .seg-btn.active {
-      background: var(--primary);
-      color: #052e16;
+    .pill-btn:active {
+      transform: scale(0.95);
     }
 
-    /* Progress Bar */
-    .progress-wrap {
-      margin-top: 12px;
-    }
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
-    .progress-track {
-      height: 8px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      transition: width 0.25s ease;
-    }
-
-    /* Rest Timer */
-    .timer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .timer-display {
-      font-size: 1.5rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--blue);
-      min-width: 72px;
-    }
-    .timer-btns {
-      display: flex;
-      gap: 6px;
-    }
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
     .pill-btn.active {
-      border-color: var(--blue);
-      background: var(--blue-dim);
-      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--sky-soft);
+      color: var(--sky);
     }
 
-    /* Exercise Item */
+    .timer-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--sky);
+      width: 0%;
+      transition: width 0.5s linear;
+    }
+
+    /* Exercise Cards */
     .ex-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      padding: 14px;
       margin-bottom: 10px;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .ex-card.done {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: rgba(16, 185, 129, 0.06);
-    }
-    .ex-card.skipped {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.05);
+      transition: border-color 0.2s, background 0.2s, transform 0.12s;
     }
 
-    .ex-top {
+    .ex-card.done {
+      border-color: rgba(163, 230, 53, 0.35);
+      background: linear-gradient(180deg, rgba(163, 230, 53, 0.06) 0%, rgba(18, 22, 30, 0.95) 100%);
+    }
+
+    .ex-card.skipped {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .ex-main {
       display: flex;
       align-items: flex-start;
       gap: 12px;
       cursor: pointer;
     }
 
-    .check-circle {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
+    .check-ring {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
       border-radius: 50%;
       border: 2px solid var(--text-muted);
       display: flex;
       align-items: center;
       justify-content: center;
       margin-top: 2px;
-      font-size: 1rem;
-      font-weight: 800;
-      transition: all 0.15s;
-    }
-    .ex-card.done .check-circle {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #052e16;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      color: transparent;
     }
 
-    .ex-info {
+    .ex-card.done .check-ring {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      transform: scale(1.05);
+    }
+
+    .ex-body {
       flex: 1;
+      min-width: 0;
     }
+
+    .ex-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .ex-name {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      margin: 0 0 3px;
+      color: var(--text);
+      margin: 0;
+      transition: color 0.18s;
     }
+
     .ex-card.done .ex-name {
-      color: #6ee7b7;
+      color: var(--accent);
     }
-    .ex-target {
-      font-size: 0.82rem;
-      color: var(--blue);
+
+    .ex-cat {
+      font-size: 0.68rem;
       font-weight: 600;
-      margin-bottom: 3px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
+
+    .ex-target {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sky);
+      margin-bottom: 4px;
+    }
+
     .ex-tip {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .ex-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 6px;
+    }
+
+    .skip-label {
+      font-size: 0.72rem;
       color: var(--text-muted);
     }
 
-    .ex-actions {
+    .chip-row {
       display: flex;
-      justify-content: flex-end;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      gap: 5px;
+      flex-wrap: wrap;
     }
+
     .mini-chip {
-      font-size: 0.74rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
       padding: 4px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
       cursor: pointer;
-    }
-    .mini-chip.selected {
-      border-color: var(--amber);
-      background: var(--amber-dim);
-      color: var(--amber);
-      font-weight: 600;
+      transition: all 0.15s;
     }
 
-    /* RPE buttons */
+    .mini-chip.selected {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* RPE Selector */
     .rpe-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
-    }
-    .rpe-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-    .rpe-btn small {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 400;
-      margin-top: 2px;
-    }
-    .rpe-btn.active-easy {
-      border-color: var(--blue);
-      background: var(--blue-dim);
-      color: var(--blue);
-    }
-    .rpe-btn.active-good {
-      border-color: var(--primary);
-      background: var(--primary-dim);
-      color: var(--primary);
-    }
-    .rpe-btn.active-hard {
-      border-color: var(--danger);
-      background: var(--danger-dim);
-      color: #fca5a5;
+      margin-bottom: 14px;
     }
 
-    textarea, input[type="text"], input[type="date"], input[type="url"], select {
+    .rpe-card {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rpe-card .rpe-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .rpe-card .rpe-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .rpe-card.active-easy {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: var(--sky-soft);
+    }
+    .rpe-card.active-easy .rpe-title,
+    .rpe-card.active-easy .rpe-sub { color: var(--sky); }
+
+    .rpe-card.active-good {
+      border-color: rgba(163, 230, 53, 0.55);
+      background: var(--accent-soft);
+    }
+    .rpe-card.active-good .rpe-title,
+    .rpe-card.active-good .rpe-sub { color: var(--accent); }
+
+    .rpe-card.active-hard {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: var(--coral-soft);
+    }
+    .rpe-card.active-hard .rpe-title,
+    .rpe-card.active-hard .rpe-sub { color: #fda4af; }
+
+    /* Inputs & Buttons */
+    textarea, input[type="text"], input[type="url"] {
       width: 100%;
       background: var(--bg);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.88rem;
       font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="url"]:focus {
+      border-color: var(--accent);
     }
 
     .btn-primary {
       width: 100%;
       border: none;
-      background: var(--primary);
-      color: #052e16;
-      font-size: 0.98rem;
-      font-weight: 800;
-      padding: 13px;
-      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
       cursor: pointer;
-      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      transition: transform 0.12s, opacity 0.15s;
     }
+
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
     .btn-secondary {
       width: 100%;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
       color: var(--text);
-      font-size: 0.9rem;
+      font-family: inherit;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 11px;
-      border-radius: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       margin-top: 8px;
+      transition: background 0.15s;
     }
+
+    .btn-secondary:hover { background: var(--surface-hover); }
+
     .btn-danger-sm {
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      background: var(--danger-dim);
-      color: #fca5a5;
-      font-size: 0.76rem;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: var(--coral-soft);
+      color: #fda4af;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
       padding: 5px 10px;
       border-radius: 8px;
       cursor: pointer;
     }
 
     /* Stats & Coach */
-    .stat-row {
+    .stat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .stat-box {
+
+    .stat-tile {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
       text-align: center;
     }
-    .stat-val {
-      font-size: 1.35rem;
+
+    .stat-num {
+      font-size: 1.4rem;
       font-weight: 800;
-      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.1;
     }
+
+    .stat-num.accent { color: var(--accent); }
+
     .stat-lbl {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
     }
 
-    .coach-box {
-      border-left: 4px solid var(--primary);
-      background: rgba(16, 185, 129, 0.08);
+    .diag-banner {
+      border-radius: var(--radius-md);
       padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      margin-bottom: 12px;
-    }
-    .coach-box.warn {
-      border-left-color: var(--amber);
-      background: var(--amber-dim);
-    }
-    .coach-box.danger {
-      border-left-color: var(--danger);
-      background: var(--danger-dim);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      margin-bottom: 10px;
+      border: 1px solid rgba(163, 230, 53, 0.25);
+      background: var(--accent-soft);
+      color: #ecfccb;
     }
 
-    .history-item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
+    .diag-banner.warn {
+      border-color: rgba(245, 158, 11, 0.3);
+      background: var(--amber-soft);
+      color: #fef3c7;
     }
-    .history-item:last-child {
-      border-bottom: none;
+
+    .diag-banner.danger {
+      border-color: rgba(244, 63, 94, 0.3);
+      background: var(--coral-soft);
+      color: #ffe4e6;
+    }
+
+    .ai-output {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .history-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .history-date {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .history-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-badge.low {
+      background: var(--amber-soft);
+      color: var(--amber);
     }
 
     /* Bottom Navigation */
@@ -426,14 +771,15 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
-      background: rgba(21, 30, 50, 0.96);
-      backdrop-filter: blur(12px);
+      max-width: 460px;
+      background: rgba(15, 19, 27, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      z-index: 30;
-      padding: 6px 0 env(safe-area-inset-bottom, 6px);
+      z-index: 40;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
     .nav-btn {
@@ -443,81 +789,98 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 6px 4px;
-      font-size: 0.72rem;
+      gap: 4px;
+      padding: 4px;
+      font-family: inherit;
+      font-size: 0.7rem;
       font-weight: 600;
       cursor: pointer;
-    }
-    .nav-btn span.icon {
-      font-size: 1.2rem;
-    }
-    .nav-btn.active {
-      color: var(--primary);
+      transition: color 0.15s;
     }
 
-    /* Modal */
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.9;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Modal Sheet */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
       z-index: 50;
       align-items: flex-end;
       justify-content: center;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+
+    .modal-backdrop.open { display: flex; }
+
     .modal-sheet {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       max-height: 82vh;
       overflow-y: auto;
       background: var(--surface);
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-      border-top: 1px solid var(--border);
-      padding: 18px 16px 28px;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid var(--border-strong);
+      padding: 18px 16px 32px;
     }
+
     .ladder-opt {
       width: 100%;
       text-align: left;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
       margin-bottom: 8px;
       cursor: pointer;
-    }
-    .ladder-opt:hover {
-      border-color: var(--primary);
+      font-family: inherit;
+      transition: border-color 0.15s;
     }
 
+    .ladder-opt:hover { border-color: var(--accent); }
+
+    /* Toast */
     .toast {
       position: fixed;
-      top: 66px;
+      top: 68px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
-      border: 1px solid var(--primary);
+      background: var(--surface-elevated);
+      border: 1px solid var(--accent);
       color: var(--text);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       z-index: 60;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <header>
-      <h1>💪 居家重訓追蹤</h1>
-      <span id="syncBadge" class="badge warn">僅本機儲存</span>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">K46</div>
+        <h1>居家重訓追蹤</h1>
+      </div>
+      <div id="syncBadge" class="sync-pill">
+        <span class="dot"></span>
+        <span id="syncText">僅本機儲存</span>
+      </div>
     </header>
 
     <div id="toast" class="toast"></div>
@@ -525,43 +888,55 @@
     <main>
       <!-- TAB 1: TODAY -->
       <section id="tab-today" class="tab-panel active">
-        <div class="card">
-          <div class="section-title">
-            <span>選擇今日菜單</span>
-            <input type="date" id="workoutDate" style="width:auto; padding:4px 8px; font-size:0.8rem;" />
-          </div>
-          <div class="seg-group" id="menuSelector">
-            <button class="seg-btn active" data-menu="A">A 菜單(基礎)</button>
-            <button class="seg-btn" data-menu="B">B 菜單(變化)</button>
-            <button class="seg-btn" data-menu="MIN">10分保底</button>
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-eyebrow">TODAY'S SESSION</div>
+              <h2 id="heroMenuTitle" class="hero-title">A 菜單 · 基礎穩定</h2>
+              <div class="date-chip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <input type="date" id="workoutDate" />
+              </div>
+            </div>
+            <div class="ring-wrap">
+              <svg viewBox="0 0 74 74">
+                <circle class="ring-bg" cx="37" cy="37" r="31"></circle>
+                <circle id="progressRing" class="ring-fg" cx="37" cy="37" r="31"></circle>
+              </svg>
+              <div class="ring-text">
+                <span id="progressPct" class="ring-pct">0%</span>
+                <span id="progressLabel" class="ring-sub">0/5</span>
+              </div>
+            </div>
           </div>
 
-          <div class="progress-wrap">
-            <div class="progress-meta">
-              <span id="progressLabel">完成進度：0 / 5</span>
-              <span id="progressPct">0%</span>
-            </div>
-            <div class="progress-track">
-              <div id="progressFill" class="progress-fill"></div>
-            </div>
+          <div class="seg-group" id="menuSelector">
+            <button class="seg-btn active" data-menu="A">A 基礎</button>
+            <button class="seg-btn" data-menu="B">B 變化</button>
+            <button class="seg-btn" data-menu="MIN">10分保底</button>
           </div>
         </div>
 
         <!-- Rest Timer -->
-        <div class="card">
-          <div class="section-title" style="margin-bottom:6px;">
-            <span>⏱️ 組間休息計時器</span>
-            <span style="font-size:0.74rem;">時間到會提示音</span>
-          </div>
-          <div class="timer-bar">
-            <div id="timerDisplay" class="timer-display">00:00</div>
-            <div class="timer-btns">
-              <button class="pill-btn" onclick="startTimer(45)">45秒</button>
-              <button class="pill-btn" onclick="startTimer(60)">60秒</button>
-              <button class="pill-btn" onclick="startTimer(90)">90秒</button>
+        <div class="timer-card">
+          <div class="timer-row">
+            <div class="timer-left">
+              <div class="timer-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M12 2v3"/></svg>
+              </div>
+              <div>
+                <div id="timerDisplay" class="timer-display">00:00</div>
+                <div class="timer-caption">組間休息計時</div>
+              </div>
+            </div>
+            <div class="timer-pills">
+              <button class="pill-btn" onclick="startTimer(45, this)">45s</button>
+              <button class="pill-btn" onclick="startTimer(60, this)">60s</button>
+              <button class="pill-btn" onclick="startTimer(90, this)">90s</button>
               <button class="pill-btn" onclick="stopTimer()">重設</button>
             </div>
           </div>
+          <div id="timerProgress" class="timer-progress"></div>
         </div>
 
         <!-- Exercise Checklist -->
@@ -569,80 +944,98 @@
 
         <!-- Post-Workout Feedback -->
         <div class="card">
-          <div class="section-title"><span>訓練後強度感受（RPE）</span></div>
+          <div class="card-header">
+            <span class="card-label">訓練後體感強度 (RPE)</span>
+          </div>
           <div class="rpe-grid">
-            <button class="rpe-btn" data-rpe="4" onclick="selectRpe(4, this)">
-              太輕鬆
-              <small>RPE 1-5 (可加量)</small>
+            <button class="rpe-card" data-rpe="4" onclick="selectRpe(4, this)">
+              <div class="rpe-title">太輕鬆</div>
+              <div class="rpe-sub">RPE 1-5 · 可加量</div>
             </button>
-            <button class="rpe-btn active-good" data-rpe="7" onclick="selectRpe(7, this)">
-              剛剛好
-              <small>RPE 6-8 (很理想)</small>
+            <button class="rpe-card active-good" data-rpe="7" onclick="selectRpe(7, this)">
+              <div class="rpe-title">剛剛好</div>
+              <div class="rpe-sub">RPE 6-8 · 理想</div>
             </button>
-            <button class="rpe-btn" data-rpe="9" onclick="selectRpe(9, this)">
-              太吃力
-              <small>RPE 9-10 (需減量)</small>
+            <button class="rpe-card" data-rpe="9" onclick="selectRpe(9, this)">
+              <div class="rpe-title">太吃力</div>
+              <div class="rpe-sub">RPE 9-10 · 減量</div>
             </button>
           </div>
 
-          <div class="section-title"><span>意見回饋 / 身體感受備註</span></div>
-          <textarea id="workoutNotes" rows="2" placeholder="例如：今天左肩有點緊、伏地挺身最後兩下比較吃力..."></textarea>
+          <div class="card-header" style="margin-bottom:8px;">
+            <span class="card-label">身體感受與備註</span>
+          </div>
+          <textarea id="workoutNotes" rows="2" placeholder="例如：左肩稍微緊繃、伏地挺身最後兩下較吃力..."></textarea>
 
-          <button class="btn-primary" onclick="saveWorkout()">✅ 完成並儲存今日紀錄</button>
+          <button class="btn-primary" onclick="saveWorkout()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            完成並儲存今日紀錄
+          </button>
         </div>
       </section>
 
       <!-- TAB 2: MENU EDITOR -->
       <section id="tab-menus" class="tab-panel">
         <div class="card">
-          <div class="section-title"><span>編輯訓練菜單</span></div>
-          <div class="seg-group" style="grid-template-columns: repeat(2, 1fr);" id="editMenuSelector">
-            <button class="seg-btn active" data-menu="A" onclick="switchEditMenu('A')">編輯 A 菜單</button>
-            <button class="seg-btn" data-menu="B" onclick="switchEditMenu('B')">編輯 B 菜單</button>
+          <div class="card-header">
+            <span class="card-label">選擇要編輯的菜單</span>
           </div>
-          <p style="font-size:0.78rem; color:var(--text-muted); margin:10px 0 0;">
-            💡 點選動作上的「升降階替換」，可一鍵從動作階梯庫換成更簡單或更進階的動作。
+          <div class="seg-group" style="grid-template-columns: repeat(2, 1fr);" id="editMenuSelector">
+            <button class="seg-btn active" data-menu="A" onclick="switchEditMenu('A')">A 基礎菜單</button>
+            <button class="seg-btn" data-menu="B" onclick="switchEditMenu('B')">B 變化菜單</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--text-secondary); margin:10px 0 0;">
+            點選每個動作右上角的「升降階替換」，可一鍵切換為更輕鬆或更進階的動作。
           </p>
         </div>
 
         <div id="menuEditorList"></div>
 
         <div class="card">
-          <div class="section-title"><span>➕ 新增動作到此菜單</span></div>
-          <input type="text" id="newExName" placeholder="動作名稱（例如：啞鈴上斜臥推）" style="margin-bottom:8px;" />
+          <div class="card-header">
+            <span class="card-label">新增動作到此菜單</span>
+          </div>
+          <input type="text" id="newExName" placeholder="動作名稱（例如：上斜啞鈴臥推）" style="margin-bottom:8px;" />
           <input type="text" id="newExTarget" placeholder="組數與次數（例如：2 輪 × 10-12 下 | 啞鈴 5kg）" style="margin-bottom:8px;" />
-          <input type="text" id="newExTip" placeholder="動作提醒（例如：椅背調 30 度，手肘不外張）" style="margin-bottom:8px;" />
-          <button class="btn-primary" style="margin-top:4px;" onclick="addNewExercise()">加入菜單</button>
+          <input type="text" id="newExTip" placeholder="動作提醒（例如：椅背 30 度，手肘不外張）" style="margin-bottom:4px;" />
+          <button class="btn-primary" onclick="addNewExercise()">加入菜單</button>
         </div>
       </section>
 
       <!-- TAB 3: COACH & STATS -->
       <section id="tab-coach" class="tab-panel">
-        <div class="stat-row">
-          <div class="stat-box">
-            <div class="stat-val" id="statWeekCount">0/2</div>
-            <div class="stat-lbl">本週目標達成</div>
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <div class="stat-num accent" id="statWeekCount">0/2</div>
+            <div class="stat-lbl">本週目標</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-val" id="statTotalCount">0</div>
-            <div class="stat-lbl">累計訓練次數</div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statTotalCount">0</div>
+            <div class="stat-lbl">累計訓練</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-val" id="statAvgRate">-</div>
-            <div class="stat-lbl">近期平均完成率</div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statAvgRate">-</div>
+            <div class="stat-lbl">平均完成率</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="section-title"><span>🧠 智能教練強度診斷</span></div>
+          <div class="card-header">
+            <span class="card-label">教練強度診斷</span>
+          </div>
           <div id="coachDiagnosis"></div>
-          <button class="btn-primary" id="askAiBtn" onclick="askAiCoach()" style="margin-top:4px;">🤖 立即請 AI 教練即時分析</button>
-          <div id="aiCoachOutput" style="display:none; margin-top:12px; padding:12px 14px; background:var(--bg); border:1px solid var(--border); border-radius:12px; font-size:0.86rem; white-space:pre-wrap; line-height:1.6;"></div>
-          <button class="btn-secondary" onclick="copyWeeklyReport()">📋 一鍵複製近期報告（貼給 AI 教練）</button>
+          <button class="btn-primary" id="askAiBtn" onclick="askAiCoach()" style="margin-top:6px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            立即請 AI 教練即時分析
+          </button>
+          <div id="aiCoachOutput" class="ai-output"></div>
+          <button class="btn-secondary" onclick="copyWeeklyReport()">複製近期訓練報告</button>
         </div>
 
         <div class="card">
-          <div class="section-title"><span>📅 歷史訓練紀錄</span></div>
+          <div class="card-header">
+            <span class="card-label">歷史訓練紀錄</span>
+          </div>
           <div id="historyList"></div>
         </div>
       </section>
@@ -650,21 +1043,25 @@
       <!-- TAB 4: SYNC & SETTINGS -->
       <section id="tab-sync" class="tab-panel">
         <div class="card">
-          <div class="section-title"><span>☁️ Google 試算表 & 隔天早上 AI 自動回饋</span></div>
-          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0;">
-            貼上你在 Google Apps Script 部署的「網頁應用程式 URL」，每次儲存紀錄就會自動同步到你的 Google 試算表，讓週三/週五早上的排程讀取並寄信給你。
+          <div class="card-header">
+            <span class="card-label">Google 試算表雲端同步</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-secondary); margin:0 0 10px;">
+            貼上 Google Apps Script 部署的網頁應用程式網址（結尾為 /exec），每次儲存會自動寫入試算表，並支援週三、週五早上自動寄信回饋。
           </p>
-          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
-          <button class="btn-primary" style="margin-top:4px;" onclick="saveGasUrl()">儲存雲端網址</button>
-          <button class="btn-secondary" onclick="testGasConnection()">🔌 測試雲端連線</button>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button class="btn-primary" onclick="saveGasUrl()">儲存雲端網址</button>
+          <button class="btn-secondary" onclick="testGasConnection()">測試雲端連線</button>
         </div>
 
         <div class="card">
-          <div class="section-title"><span>💾 資料備份與還原</span></div>
+          <div class="card-header">
+            <span class="card-label">資料備份與還原</span>
+          </div>
           <button class="btn-secondary" style="margin-top:0;" onclick="exportBackup()">匯出 JSON 備份檔</button>
           <button class="btn-secondary" onclick="document.getElementById('importFile').click()">匯入 JSON 備份檔</button>
           <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
-          <button class="btn-secondary" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="resetDefaultMenus()">恢復預設 A / B 菜單</button>
+          <button class="btn-secondary" style="color:#fda4af; border-color:rgba(244,63,94,0.3);" onclick="resetDefaultMenus()">恢復預設 A / B 菜單</button>
         </div>
       </section>
     </main>
@@ -672,19 +1069,19 @@
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-btn active" onclick="switchTab('today', this)">
-        <span class="icon">📋</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>今日訓練</span>
       </button>
       <button class="nav-btn" onclick="switchTab('menus', this)">
-        <span class="icon">✏️</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span>菜單管理</span>
       </button>
       <button class="nav-btn" onclick="switchTab('coach', this)">
-        <span class="icon">🧠</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
         <span>教練評估</span>
       </button>
       <button class="nav-btn" onclick="switchTab('sync', this)">
-        <span class="icon">☁️</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
         <span>雲端設定</span>
       </button>
     </nav>
@@ -693,7 +1090,7 @@
   <!-- Progression Ladder Modal -->
   <div id="ladderModal" class="modal-backdrop" onclick="if(event.target===this) closeLadderModal()">
     <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <strong style="font-size:1rem;">選擇替換動作（由易到難）</strong>
         <button class="pill-btn" onclick="closeLadderModal()">關閉</button>
       </div>
@@ -703,53 +1100,54 @@
 
   <script>
     const STORAGE_KEY = 'home_fitness_tracker_v1';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 31; // 194.78
 
     const PROGRESSION_LADDERS = {
       '上肢推(胸肩)': [
-        { name: '扶牆伏地挺身', target: '2 輪 × 10-12 下 | 徒手', tip: '最護肩入門，身體保持一直線' },
-        { name: '扶桌/沙發伏地挺身', target: '2 輪 × 10-12 下 | 徒手(偏下胸)', tip: '手肘往身體斜後方夾 45 度' },
-        { name: '跪姿伏地挺身', target: '2 輪 × 8-12 下 | 瑜珈墊', tip: '膝蓋著地，核心收緊不塌腰' },
-        { name: '地板啞鈴臥推', target: '2-3 輪 × 10-12 下 | 啞鈴', tip: '手肘碰地即停，安全保護肩膀' },
-        { name: '上斜啞鈴臥推', target: '3 輪 × 10-12 下 | 重訓椅 30-45°', tip: '專攻上胸，下放慢 2 秒' },
-        { name: '標準伏地挺身', target: '3 輪 × 8-12 下 | 徒手', tip: '胸口靠近地面再推起' }
+        { name: '扶牆伏地挺身', target: '2 輪 × 10-12 下 · 徒手', tip: '最護肩入門，身體保持一直線' },
+        { name: '扶桌/沙發伏地挺身', target: '2 輪 × 10-12 下 · 徒手(偏下胸)', tip: '手肘往身體斜後方夾 45 度' },
+        { name: '跪姿伏地挺身', target: '2 輪 × 8-12 下 · 瑜珈墊', tip: '膝蓋著地，核心收緊不塌腰' },
+        { name: '地板啞鈴臥推', target: '2-3 輪 × 10-12 下 · 啞鈴', tip: '手肘碰地即停，安全保護肩膀' },
+        { name: '上斜啞鈴臥推', target: '3 輪 × 10-12 下 · 重訓椅 30-45°', tip: '專攻上胸，下放慢 2 秒' },
+        { name: '標準伏地挺身', target: '3 輪 × 8-12 下 · 徒手', tip: '胸口靠近地面再推起' }
       ],
       '下肢推(臀腿)': [
-        { name: '椅子深蹲', target: '2 輪 × 10-12 下 | 椅子輔助', tip: '臀部輕觸椅面即站起，最保護膝蓋' },
-        { name: '徒手深蹲', target: '2-3 輪 × 12-15 下 | 徒手', tip: '膝蓋對齊腳尖，重心放腳掌中後段' },
-        { name: '高腳杯深蹲', target: '3 輪 × 10-12 下 | 單顆啞鈴', tip: '雙手捧啞鈴於胸前，挺胸下蹲' },
-        { name: '保加利亞分腿蹲', target: '3 輪 × 8-10 下/邊 | 椅面輔助', tip: '單腳強化臀腿與平衡感' }
+        { name: '椅子深蹲', target: '2 輪 × 10-12 下 · 椅子輔助', tip: '臀部輕觸椅面即站起，最保護膝蓋' },
+        { name: '徒手深蹲', target: '2-3 輪 × 12-15 下 · 徒手', tip: '膝蓋對齊腳尖，重心放腳掌中後段' },
+        { name: '高腳杯深蹲', target: '3 輪 × 10-12 下 · 單顆啞鈴', tip: '雙手捧啞鈴於胸前，挺胸下蹲' },
+        { name: '保加利亞分腿蹲', target: '3 輪 × 8-10 下/邊 · 椅面輔助', tip: '單腳強化臀腿與平衡感' }
       ],
       '上肢拉(背部)': [
-        { name: '俯臥 Y-T-W 伸展', target: '2 輪 × 10 下 | 徒手趴姿', tip: '改善圓肩，肩胛骨往中間夾' },
-        { name: '彈力帶坐姿划船', target: '2-3 輪 × 12-15 下 | 彈力帶', tip: '不聳肩，手肘往後拉到腰側' },
-        { name: '單臂啞鈴划船', target: '3 輪 × 10-12 下/邊 | 啞鈴+椅子', tip: '單手撐椅面護腰，用背肌把啞鈴拉向髖部' }
+        { name: '俯臥 Y-T-W 伸展', target: '2 輪 × 10 下 · 徒手趴姿', tip: '改善圓肩，肩胛骨往中間夾' },
+        { name: '彈力帶坐姿划船', target: '2-3 輪 × 12-15 下 · 彈力帶', tip: '不聳肩，手肘往後拉到腰側' },
+        { name: '單臂啞鈴划船', target: '3 輪 × 10-12 下/邊 · 啞鈴+椅子', tip: '單手撐椅面護腰，用背肌把啞鈴拉向髖部' }
       ],
       '下肢拉(臀腿後側)': [
-        { name: '雙腳臀橋', target: '2 輪 × 12-15 下 | 瑜珈墊', tip: '用臀部發力頂高骨盆，勿用下背硬拱' },
-        { name: '單腳臀橋', target: '2-3 輪 × 10 下/邊 | 瑜珈墊', tip: '左右平衡發力，穩定骨盆' },
-        { name: '啞鈴羅馬尼亞硬舉', target: '3 輪 × 10-12 下 | 雙手啞鈴', tip: '屁股往後推、微屈膝、背部打直' }
+        { name: '雙腳臀橋', target: '2 輪 × 12-15 下 · 瑜珈墊', tip: '用臀部發力頂高骨盆，勿用下背硬拱' },
+        { name: '單腳臀橋', target: '2-3 輪 × 10 下/邊 · 瑜珈墊', tip: '左右平衡發力，穩定骨盆' },
+        { name: '啞鈴羅馬尼亞硬舉', target: '3 輪 × 10-12 下 · 雙手啞鈴', tip: '屁股往後推、微屈膝、背部打直' }
       ],
       '核心穩定': [
-        { name: '死蟲式 (Dead Bug)', target: '2 輪 × 8-10 邊 | 瑜珈墊', tip: '下背全程貼緊地面，動作越慢越有效' },
-        { name: '鳥狗式 (Bird-Dog)', target: '2 輪 × 8-10 邊 | 瑜珈墊', tip: '對側手腳延伸，骨盆不歪斜' },
-        { name: '棒式 (Plank)', target: '2-3 輪 × 30-45 秒 | 瑜珈墊', tip: '夾緊臀部與腹部，不塌腰' }
+        { name: '死蟲式 (Dead Bug)', target: '2 輪 × 8-10 邊 · 瑜珈墊', tip: '下背全程貼緊地面，動作越慢越有效' },
+        { name: '鳥狗式 (Bird-Dog)', target: '2 輪 × 8-10 邊 · 瑜珈墊', tip: '對側手腳延伸，骨盆不歪斜' },
+        { name: '棒式 (Plank)', target: '2-3 輪 × 30-45 秒 · 瑜珈墊', tip: '夾緊臀部與腹部，不塌腰' }
       ]
     };
 
     const DEFAULT_MENUS = {
       A: [
-        { id: 'a1', category: '下肢推(臀腿)', name: '椅子深蹲', target: '2 輪 × 10-12 下 | 椅子輔助', tip: '臀部輕觸椅面就站起，保護膝蓋' },
-        { id: 'a2', category: '上肢推(胸肩)', name: '扶桌/沙發伏地挺身', target: '2 輪 × 8-12 下 | 徒手(偏下胸)', tip: '手肘斜夾 45 度，不要外張傷肩' },
-        { id: 'a3', category: '下肢拉(臀腿後側)', name: '雙腳臀橋', target: '2 輪 × 12-15 下 | 瑜珈墊', tip: '用臀部發力頂高，勿拱下背' },
-        { id: 'a4', category: '上肢拉(背部)', name: '彈力帶坐姿划船', target: '2 輪 × 12-15 下 | 彈力帶(或俯臥Y-T-W)', tip: '肩胛骨往中間夾緊，不聳肩' },
-        { id: 'a5', category: '核心穩定', name: '死蟲式 (Dead Bug)', target: '2 輪 × 8-10 邊 | 瑜珈墊', tip: '下背全程貼緊地面，護腰核心' }
+        { id: 'a1', category: '下肢推(臀腿)', name: '椅子深蹲', target: '2 輪 × 10-12 下 · 椅子輔助', tip: '臀部輕觸椅面就站起，保護膝蓋' },
+        { id: 'a2', category: '上肢推(胸肩)', name: '扶桌/沙發伏地挺身', target: '2 輪 × 8-12 下 · 徒手(偏下胸)', tip: '手肘斜夾 45 度，不要外張傷肩' },
+        { id: 'a3', category: '下肢拉(臀腿後側)', name: '雙腳臀橋', target: '2 輪 × 12-15 下 · 瑜珈墊', tip: '用臀部發力頂高，勿拱下背' },
+        { id: 'a4', category: '上肢拉(背部)', name: '彈力帶坐姿划船', target: '2 輪 × 12-15 下 · 彈力帶(或俯臥Y-T-W)', tip: '肩胛骨往中間夾緊，不聳肩' },
+        { id: 'a5', category: '核心穩定', name: '死蟲式 (Dead Bug)', target: '2 輪 × 8-10 邊 · 瑜珈墊', tip: '下背全程貼緊地面，護腰核心' }
       ],
       B: [
-        { id: 'b1', category: '下肢推(臀腿)', name: '徒手深蹲（慢下 3 秒）', target: '2 輪 × 10-12 下 | 徒手', tip: '下蹲放慢 3 秒，提升肌肉控制力' },
-        { id: 'b2', category: '上肢推(胸肩)', name: '腳墊高伏地挺身 / 地板啞鈴臥推', target: '2 輪 × 8-12 下 | 偏上胸/平胸', tip: '若用啞鈴，手肘碰地即停保護肩膀' },
-        { id: 'b3', category: '下肢拉(臀腿後側)', name: '單腳臀橋 或 啞鈴硬舉', target: '2 輪 × 10 下/邊 | 瑜珈墊/啞鈴', tip: '保持骨盆水平，感受大腿後側拉伸' },
-        { id: 'b4', category: '上肢拉(背部)', name: '單臂啞鈴划船', target: '2 輪 × 10-12 下/邊 | 啞鈴+椅子', tip: '單手撐穩椅子護腰，專注背部發力' },
-        { id: 'b5', category: '核心穩定', name: '棒式 (Plank)', target: '2 輪 × 30 秒 | 瑜珈墊', tip: '肚子與屁股收緊，身體呈一直線' }
+        { id: 'b1', category: '下肢推(臀腿)', name: '徒手深蹲（慢下 3 秒）', target: '2 輪 × 10-12 下 · 徒手', tip: '下蹲放慢 3 秒，提升肌肉控制力' },
+        { id: 'b2', category: '上肢推(胸肩)', name: '腳墊高伏地挺身 / 地板啞鈴臥推', target: '2 輪 × 8-12 下 · 偏上胸/平胸', tip: '若用啞鈴，手肘碰地即停保護肩膀' },
+        { id: 'b3', category: '下肢拉(臀腿後側)', name: '單腳臀橋 或 啞鈴硬舉', target: '2 輪 × 10 下/邊 · 瑜珈墊/啞鈴', tip: '保持骨盆水平，感受大腿後側拉伸' },
+        { id: 'b4', category: '上肢拉(背部)', name: '單臂啞鈴划船', target: '2 輪 × 10-12 下/邊 · 啞鈴+椅子', tip: '單手撐穩椅子護腰，專注背部發力' },
+        { id: 'b5', category: '核心穩定', name: '棒式 (Plank)', target: '2 輪 × 30 秒 · 瑜珈墊', tip: '肚子與屁股收緊，身體呈一直線' }
       ]
     };
 
@@ -761,13 +1159,13 @@
     }
 
     let state = loadState();
-    let currentMenuKey = 'A'; // 'A' | 'B' | 'MIN'
+    let currentMenuKey = 'A';
     let editMenuKey = 'A';
-    let sessionChecks = {}; // { [exId]: { status: 'done' | 'missed' | 'pending', reason: '' } }
+    let sessionChecks = {};
     let selectedRpe = 7;
     let timerInterval = null;
     let timerRemaining = 0;
-    let ladderTarget = null; // { menuKey, index }
+    let timerTotal = 0;
 
     function loadState() {
       try {
@@ -803,12 +1201,13 @@
 
     function updateSyncBadge() {
       const badge = document.getElementById('syncBadge');
+      const text = document.getElementById('syncText');
       if (state.gasUrl) {
-        badge.textContent = '☁️ 已連結試算表';
-        badge.className = 'badge';
+        badge.className = 'sync-pill connected';
+        text.textContent = '已連結試算表';
       } else {
-        badge.textContent = '僅本機儲存';
-        badge.className = 'badge warn';
+        badge.className = 'sync-pill';
+        text.textContent = '僅本機儲存';
       }
     }
 
@@ -821,13 +1220,18 @@
       if (tabName === 'coach') renderCoachAndStats();
     }
 
-    // Menu selector on Today tab
     document.getElementById('menuSelector').addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn');
       if (!btn) return;
       document.querySelectorAll('#menuSelector .seg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentMenuKey = btn.dataset.menu;
+      const titles = {
+        A: 'A 菜單 · 基礎穩定',
+        B: 'B 菜單 · 變化強化',
+        MIN: '10 分鐘保底模式'
+      };
+      document.getElementById('heroMenuTitle').textContent = titles[currentMenuKey];
       sessionChecks = {};
       renderTodayExercises();
     });
@@ -858,18 +1262,24 @@
         ).join('');
 
         card.innerHTML = `
-          <div class="ex-top" onclick="toggleExercise('${ex.id}')">
-            <div class="check-circle">${st.status === 'done' ? '✓' : ''}</div>
-            <div class="ex-info">
-              <div class="ex-name">${escapeHtml(ex.name)}</div>
+          <div class="ex-main" onclick="toggleExercise('${ex.id}')">
+            <div class="check-ring">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="ex-body">
+              <div class="ex-top-row">
+                <div class="ex-name">${escapeHtml(ex.name)}</div>
+                <span class="ex-cat">${escapeHtml(ex.category || '訓練')}</span>
+              </div>
               <div class="ex-target">${escapeHtml(ex.target)}</div>
-              <div class="ex-tip">💡 ${escapeHtml(ex.tip)}</div>
+              <div class="ex-tip">${escapeHtml(ex.tip)}</div>
             </div>
           </div>
-          <div class="ex-actions">
-            <span style="font-size:0.74rem; color:var(--text-muted); margin-right:auto; align-self:center;">沒做到的話標記原因：</span>
-            ${reasonChips}
-          </div>
+          ${st.status !== 'done' ? `
+          <div class="ex-footer">
+            <span class="skip-label">未做可標記：</span>
+            <div class="chip-row">${reasonChips}</div>
+          </div>` : ''}
         `;
         list.appendChild(card);
       });
@@ -901,14 +1311,15 @@
       const total = exercises.length || 1;
       const doneCount = exercises.filter(ex => sessionChecks[ex.id]?.status === 'done').length;
       const pct = Math.round((doneCount / total) * 100);
-      document.getElementById('progressLabel').textContent = `完成進度：${doneCount} / ${exercises.length}`;
+      document.getElementById('progressLabel').textContent = `${doneCount}/${exercises.length}`;
       document.getElementById('progressPct').textContent = `${pct}%`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
+      const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+      document.getElementById('progressRing').style.strokeDashoffset = offset;
     }
 
     function selectRpe(val, btn) {
       selectedRpe = val;
-      document.querySelectorAll('.rpe-btn').forEach(b => {
+      document.querySelectorAll('.rpe-card').forEach(b => {
         b.classList.remove('active-easy', 'active-good', 'active-hard');
       });
       if (val <= 5) btn.classList.add('active-easy');
@@ -917,9 +1328,12 @@
     }
 
     // Rest Timer
-    function startTimer(sec) {
+    function startTimer(sec, btnEl) {
       stopTimer();
+      timerTotal = sec;
       timerRemaining = sec;
+      document.querySelectorAll('.timer-pills .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
       renderTimer();
       timerInterval = setInterval(() => {
         timerRemaining--;
@@ -927,7 +1341,7 @@
         if (timerRemaining <= 0) {
           stopTimer();
           playBeep();
-          showToast('⏱️ 休息時間到！準備下一組');
+          showToast('休息時間到，準備下一組');
         }
       }, 1000);
     }
@@ -936,6 +1350,8 @@
       clearInterval(timerInterval);
       timerInterval = null;
       timerRemaining = 0;
+      timerTotal = 0;
+      document.querySelectorAll('.timer-pills .pill-btn').forEach(b => b.classList.remove('active'));
       renderTimer();
     }
 
@@ -943,6 +1359,8 @@
       const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
       const s = String(timerRemaining % 60).padStart(2, '0');
       document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      const pct = timerTotal > 0 ? ((timerTotal - timerRemaining) / timerTotal) * 100 : 0;
+      document.getElementById('timerProgress').style.width = `${pct}%`;
     }
 
     function playBeep() {
@@ -997,7 +1415,6 @@
       state.logs.unshift(record);
       persistState();
 
-      // Clear notes & checks
       document.getElementById('workoutNotes').value = '';
       sessionChecks = {};
       renderTodayExercises();
@@ -1012,15 +1429,15 @@
           });
           const data = await res.json();
           if (data.status === 'ok') {
-            showToast('✅ 已儲存並同步到 Google 試算表！');
+            showToast('已儲存並同步到 Google 試算表');
           } else {
-            showToast('⚠️ 本機已儲存，但雲端回應異常');
+            showToast('本機已儲存，但雲端回應異常');
           }
         } catch (err) {
-          showToast('⚠️ 本機已儲存，雲端同步失敗（請檢查網址）');
+          showToast('本機已儲存，雲端同步失敗');
         }
       } else {
-        showToast('✅ 已儲存到本地紀錄！');
+        showToast('已儲存到本地紀錄');
       }
     }
 
@@ -1042,16 +1459,16 @@
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span class="badge">${escapeHtml(ex.category || '自訂動作')}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="ex-cat">${escapeHtml(ex.category || '自訂動作')}</span>
             <div style="display:flex; gap:6px;">
-              <button class="pill-btn" onclick="openLadderModal('${editMenuKey}', ${idx})">🔄 升降階替換</button>
+              <button class="pill-btn" onclick="openLadderModal('${editMenuKey}', ${idx})">升降階替換</button>
               <button class="btn-danger-sm" onclick="deleteExercise('${editMenuKey}', ${idx})">刪除</button>
             </div>
           </div>
-          <input type="text" value="${escapeHtml(ex.name)}" onchange="updateExField('${editMenuKey}', ${idx}, 'name', this.value)" style="margin-bottom:6px; font-weight:700;" />
-          <input type="text" value="${escapeHtml(ex.target)}" onchange="updateExField('${editMenuKey}', ${idx}, 'target', this.value)" style="margin-bottom:6px; font-size:0.84rem;" />
-          <input type="text" value="${escapeHtml(ex.tip)}" onchange="updateExField('${editMenuKey}', ${idx}, 'tip', this.value)" style="font-size:0.8rem; color:var(--text-muted);" />
+          <input type="text" value="${escapeHtml(ex.name)}" onchange="updateExField('${editMenuKey}', ${idx}, 'name', this.value)" style="margin-bottom:8px; font-weight:700;" />
+          <input type="text" value="${escapeHtml(ex.target)}" onchange="updateExField('${editMenuKey}', ${idx}, 'target', this.value)" style="margin-bottom:8px; font-size:0.84rem;" />
+          <input type="text" value="${escapeHtml(ex.tip)}" onchange="updateExField('${editMenuKey}', ${idx}, 'tip', this.value)" style="font-size:0.8rem; color:var(--text-secondary);" />
         `;
         container.appendChild(card);
       });
@@ -1093,11 +1510,10 @@
       document.getElementById('newExTip').value = '';
       renderMenuEditor();
       renderTodayExercises();
-      showToast('✅ 已加入菜單');
+      showToast('已加入菜單');
     }
 
     function openLadderModal(menuKey, idx) {
-      ladderTarget = { menuKey, idx };
       const ex = state.menus[menuKey][idx];
       const cat = ex.category;
       const optionsBox = document.getElementById('ladderOptions');
@@ -1106,17 +1522,17 @@
       const cats = PROGRESSION_LADDERS[cat] ? [cat] : Object.keys(PROGRESSION_LADDERS);
       cats.forEach(c => {
         const h = document.createElement('div');
-        h.style.cssText = 'font-size:0.8rem; color:var(--primary); font-weight:700; margin:8px 0 6px;';
-        h.textContent = `📌 ${c}`;
+        h.style.cssText = 'font-size:0.78rem; color:var(--accent); font-weight:700; margin:8px 0 8px; letter-spacing:0.3px;';
+        h.textContent = c;
         optionsBox.appendChild(h);
 
         PROGRESSION_LADDERS[c].forEach((opt, level) => {
           const btn = document.createElement('button');
           btn.className = 'ladder-opt';
           btn.innerHTML = `
-            <div style="font-weight:700;">Lv.${level + 1} ${escapeHtml(opt.name)}</div>
-            <div style="font-size:0.78rem; color:var(--blue);">${escapeHtml(opt.target)}</div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(opt.tip)}</div>
+            <div style="font-weight:700; margin-bottom:2px;">Lv.${level + 1} · ${escapeHtml(opt.name)}</div>
+            <div style="font-size:0.78rem; color:var(--sky); margin-bottom:2px;">${escapeHtml(opt.target)}</div>
+            <div style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(opt.tip)}</div>
           `;
           btn.onclick = () => {
             state.menus[menuKey][idx] = {
@@ -1148,9 +1564,8 @@
       const logs = state.logs;
       document.getElementById('statTotalCount').textContent = logs.length;
 
-      // This week count (Mon-Sun)
       const now = new Date();
-      const day = now.getDay() || 7; // 1..7
+      const day = now.getDay() || 7;
       const monday = new Date(now);
       monday.setHours(0, 0, 0, 0);
       monday.setDate(now.getDate() - day + 1);
@@ -1167,41 +1582,39 @@
         document.getElementById('statAvgRate').textContent = '-';
       }
 
-      // Diagnosis
       const diagBox = document.getElementById('coachDiagnosis');
       if (logs.length === 0) {
-        diagBox.innerHTML = `<div class="coach-box">👋 還沒有訓練紀錄喔！完成第一次訓練並打卡後，我會根據你的完成率與 RPE 強度幫你診斷是否該調整菜單。</div>`;
+        diagBox.innerHTML = `<div class="diag-banner">完成第一次訓練並儲存後，這裡會根據你的完成率與 RPE 強度自動診斷是否該調整菜單。</div>`;
       } else {
         const cards = [];
         const latest2 = logs.slice(0, 2);
 
         if (latest2.length >= 2 && latest2.every(l => l.completionRate === 100 && l.rpe <= 5)) {
-          cards.push(`<div class="coach-box">🚀 <strong>強度偏輕鬆（可進階）</strong>：你已經連續 ${latest2.length} 次 100% 達標且 RPE ≤ 5！建議到「菜單管理」把較輕鬆的動作往上一階，或把每組次數多加 2 下。</div>`);
+          cards.push(`<div class="diag-banner"><strong>強度偏輕鬆（可進階）</strong>：連續 ${latest2.length} 次 100% 達標且 RPE ≤ 5。建議到「菜單管理」把較輕鬆的動作往上一階，或每組多加 2 下。</div>`);
         } else if (logs[0].rpe >= 9 || (latest2.length >= 2 && latest2.every(l => l.completionRate < 70))) {
-          cards.push(`<div class="coach-box danger">🛡️ <strong>強度偏高或身體較疲勞（建議減量）</strong>：最近出現 RPE ≥ 9 或完成率偏低。46 歲恢復優先，下次建議先用「10 分鐘保底模式」或將吃力的動作降一階，保護關節。</div>`);
+          cards.push(`<div class="diag-banner danger"><strong>強度偏高或身體較疲勞（建議減量）</strong>：最近出現 RPE ≥ 9 或完成率偏低。下次建議先用「10 分鐘保底模式」或將吃力動作降一階。</div>`);
         } else {
-          cards.push(`<div class="coach-box">✅ <strong>目前節奏非常理想！</strong>：完成率與疲勞度都在安全有效的區間（RPE 6-8），繼續維持每週 2 次的節奏即可。</div>`);
+          cards.push(`<div class="diag-banner"><strong>節奏非常理想</strong>：完成率與疲勞度都在安全有效的區間（RPE 6-8），繼續維持每週 2 次的節奏即可。</div>`);
         }
 
         if (logs.length > 0 && logs.length % 8 === 0) {
-          cards.push(`<div class="coach-box warn">🔄 <strong>4 週週期檢視提醒</strong>：你已累計完成 ${logs.length} 次訓練（約 4 週）！可以檢視哪些動作已經太習慣，到「菜單管理」換個新動作維持新鮮感。</div>`);
+          cards.push(`<div class="diag-banner warn"><strong>4 週週期檢視提醒</strong>：已累計完成 ${logs.length} 次訓練，可以到「菜單管理」微調動作維持新鮮感。</div>`);
         }
         diagBox.innerHTML = cards.join('');
       }
 
-      // History
       const hist = document.getElementById('historyList');
       if (logs.length === 0) {
-        hist.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem; margin:0;">尚無紀錄</p>`;
+        hist.innerHTML = `<p style="color:var(--text-muted); font-size:0.84rem; margin:0;">尚無訓練紀錄</p>`;
       } else {
         hist.innerHTML = logs.slice(0, 15).map(l => `
-          <div class="history-item">
-            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
-              <span>${escapeHtml(l.date)} · ${escapeHtml(l.menuName)}</span>
-              <span style="color:${l.completionRate >= 80 ? 'var(--primary)' : 'var(--amber)'};">${l.completionRate}% (RPE ${l.rpe})</span>
+          <div class="history-row">
+            <div class="history-top">
+              <span class="history-date">${escapeHtml(l.date)} · ${escapeHtml(l.menuName)}</span>
+              <span class="history-badge ${l.completionRate < 80 ? 'low' : ''}">${l.completionRate}% · RPE ${l.rpe}</span>
             </div>
-            ${l.missed && l.missed.length ? `<div style="font-size:0.78rem; color:var(--amber); margin-top:3px;">未完成：${escapeHtml(l.missed.join('、'))}</div>` : ''}
-            ${l.notes ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">備註：${escapeHtml(l.notes)}</div>` : ''}
+            ${l.missed && l.missed.length ? `<div style="font-size:0.78rem; color:var(--amber); margin-top:2px;">未完成：${escapeHtml(l.missed.join('、'))}</div>` : ''}
+            ${l.notes ? `<div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">備註：${escapeHtml(l.notes)}</div>` : ''}
           </div>
         `).join('');
       }
@@ -1220,7 +1633,7 @@
         if (l.notes) lines.push(`  身體回饋：${l.notes}`);
       });
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        showToast('📋 已複製！可直接貼回對話給我分析');
+        showToast('已複製報告，可直接貼回對話分析');
       }).catch(() => {
         alert(lines.join('\n'));
       });
@@ -1228,13 +1641,13 @@
 
     async function askAiCoach() {
       if (!state.gasUrl) {
-        showToast('請先到「☁️ 雲端設定」貼上 Apps Script 網址');
+        showToast('請先到「雲端設定」貼上 Apps Script 網址');
         return;
       }
       const btn = document.getElementById('askAiBtn');
       const out = document.getElementById('aiCoachOutput');
       btn.disabled = true;
-      btn.textContent = '🧠 AI 教練分析中，請稍候...';
+      btn.textContent = 'AI 教練分析中，請稍候...';
       out.style.display = 'block';
       out.textContent = '正在連線 Google 試算表與 Gemini AI 分析你的近期訓練狀況...';
 
@@ -1252,13 +1665,13 @@
         if (data.status === 'ok') {
           out.textContent = data.feedback || '（AI 沒有回傳內容）';
         } else {
-          out.textContent = '⚠️ 無法取得 AI 回饋：' + (data.message || '未知錯誤');
+          out.textContent = '無法取得 AI 回饋：' + (data.message || '未知錯誤');
         }
       } catch (err) {
-        out.textContent = '❌ 連線失敗，請確認「☁️ 雲端設定」中的 Apps Script 網址與部署版本是否已更新。';
+        out.textContent = '連線失敗，請確認「雲端設定」中的 Apps Script 網址與部署版本是否已更新。';
       } finally {
         btn.disabled = false;
-        btn.textContent = '🤖 立即請 AI 教練即時分析';
+        btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> 立即請 AI 教練即時分析`;
       }
     }
 
@@ -1267,7 +1680,7 @@
       const url = document.getElementById('gasUrlInput').value.trim();
       state.gasUrl = url;
       persistState();
-      showToast(url ? '✅ 雲端網址已儲存' : '已清除雲端網址');
+      showToast(url ? '雲端網址已儲存' : '已清除雲端網址');
     }
 
     async function testGasConnection() {
@@ -1285,12 +1698,12 @@
         });
         const data = await res.json();
         if (data.status === 'ok') {
-          showToast('🎉 ' + (data.message || '連線成功！'));
+          showToast(data.message || '連線成功');
         } else {
-          showToast('⚠️ 連線回應異常：' + (data.message || '未知錯誤'));
+          showToast('連線回應異常：' + (data.message || '未知錯誤'));
         }
       } catch (e) {
-        showToast('❌ 無法連線，請確認部署權限是否為「所有人」');
+        showToast('無法連線，請確認部署權限是否為「所有人」');
       }
     }
 
@@ -1314,10 +1727,10 @@
             persistState();
             renderTodayExercises();
             renderMenuEditor();
-            showToast('✅ 備份已成功還原');
+            showToast('備份已成功還原');
           }
         } catch (err) {
-          showToast('❌ 檔案格式錯誤');
+          showToast('檔案格式錯誤');
         }
       };
       reader.readAsText(file);
