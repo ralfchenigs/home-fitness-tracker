@@ -53,6 +53,34 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    if (data.action === 'askCoach') {
+      const sheet = getOrCreateSheet_();
+      const tz = 'Asia/Taipei';
+      const todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+      const lastRow = sheet.getLastRow();
+      let logsText = '';
+      if (lastRow > 1) {
+        const startRow = Math.max(2, lastRow - 5);
+        const rows = sheet.getRange(startRow, 1, lastRow - startRow + 1, 8).getValues();
+        logsText = rows.map(r => {
+          const d = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : String(r[1]);
+          return `- 日期：${d} | 菜單：${r[2]} | 完成率：${r[5]}% | RPE強度：${r[6]}/10 | 完成：${r[3] || '無'} | 未完成：${r[4] || '無'} | 回饋：${r[7] || '無'}`;
+        }).join('\n');
+      }
+      if (!logsText && data.logsSummary) {
+        logsText = data.logsSummary;
+      }
+      if (!logsText) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'ok', feedback: '目前還沒有訓練紀錄喔！先去「📋 今日訓練」完成並儲存一次運動紀錄，我就能幫你分析強度與菜單了。' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      const feedback = callGeminiCoach_(logsText, todayStr);
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'ok', feedback: feedback }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const sheet = getOrCreateSheet_();
     const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
     const workoutDate = data.date || Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');

@@ -636,6 +636,8 @@
         <div class="card">
           <div class="section-title"><span>🧠 智能教練強度診斷</span></div>
           <div id="coachDiagnosis"></div>
+          <button class="btn-primary" id="askAiBtn" onclick="askAiCoach()" style="margin-top:4px;">🤖 立即請 AI 教練即時分析</button>
+          <div id="aiCoachOutput" style="display:none; margin-top:12px; padding:12px 14px; background:var(--bg); border:1px solid var(--border); border-radius:12px; font-size:0.86rem; white-space:pre-wrap; line-height:1.6;"></div>
           <button class="btn-secondary" onclick="copyWeeklyReport()">📋 一鍵複製近期報告（貼給 AI 教練）</button>
         </div>
 
@@ -1222,6 +1224,42 @@
       }).catch(() => {
         alert(lines.join('\n'));
       });
+    }
+
+    async function askAiCoach() {
+      if (!state.gasUrl) {
+        showToast('請先到「☁️ 雲端設定」貼上 Apps Script 網址');
+        return;
+      }
+      const btn = document.getElementById('askAiBtn');
+      const out = document.getElementById('aiCoachOutput');
+      btn.disabled = true;
+      btn.textContent = '🧠 AI 教練分析中，請稍候...';
+      out.style.display = 'block';
+      out.textContent = '正在連線 Google 試算表與 Gemini AI 分析你的近期訓練狀況...';
+
+      const recentSummary = state.logs.slice(0, 6).map(l =>
+        `- 日期：${l.date} | 菜單：${l.menuName} | 完成率：${l.completionRate}% | RPE強度：${l.rpe}/10 | 完成：${(l.completed || []).join('、') || '無'} | 未完成：${(l.missed || []).join('、') || '無'} | 回饋：${l.notes || '無'}`
+      ).join('\n');
+
+      try {
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'askCoach', logsSummary: recentSummary })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          out.textContent = data.feedback || '（AI 沒有回傳內容）';
+        } else {
+          out.textContent = '⚠️ 無法取得 AI 回饋：' + (data.message || '未知錯誤');
+        }
+      } catch (err) {
+        out.textContent = '❌ 連線失敗，請確認「☁️ 雲端設定」中的 Apps Script 網址與部署版本是否已更新。';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 立即請 AI 教練即時分析';
+      }
     }
 
     // Cloud Sync Settings
