@@ -200,7 +200,6 @@ function callGeminiCoach_(recentLogsText, targetDate) {
     '3. 【下次菜單微調建議】：明確告訴他下一次訓練該維持現狀、加次數/輪數，還是退階保護關節。'
   ].join('\n');
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const payload = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
@@ -209,21 +208,84 @@ function callGeminiCoach_(recentLogsText, targetDate) {
     }
   };
 
-  try {
-    const res = UrlFetchApp.fetch(url, {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify(payload),
-      muteHttpExceptions: true
-    });
-    const json = JSON.parse(res.getContentText());
-    if (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) {
-      return json.candidates[0].content.parts.map(p => p.text).join('\n');
+  // 先嘗試主模型（最多重試 2 次），若遇 503/404 則自動查詢可用模型並切換
+  let candidateModels = [GEMINI_MODEL];
+  let lastErrorText = '';
+
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < candidateModels.length; i++) {
+      const modelName = candidateModels[i];
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = UrlFetchApp.fetch(url, {
+            method: 'post',
+            contentType: 'application/json',
+            payload: JSON.stringify(payload),
+            muteHttpExceptions: true
+          });
+          const code = res.getResponseCode();
+          const text = res.getContentText();
+          const json = JSON.parse(text);
+
+          if (code === 200 && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) {
+            return json.candidates[0].content.parts.map(p => p.text).join('\n');
+          }
+          lastErrorText = `[${modelName} HTTP ${code}] ${text}`;
+          if (code === 503 || code === 429) {
+            Utilities.sleep(1500);
+            continue;
+          }
+          break; // 404 or other error -> try next model
+        } catch (err) {
+          lastErrorText = `[${modelName}] ${err.toString()}`;
+        }
+      }
     }
-    return 'Gemini API 回應異常：' + res.getContentText();
-  } catch (err) {
-    return '呼叫 Gemini API 時發生錯誤：' + err.toString();
+
+    // 第一輪主模型失敗時，動態向 Google 查詢這個 Key 目前所有可用的閃電/輕量模型
+    if (pass === 0) {
+      const discovered = fetchAvailableFlashModels_(apiKey).filter(m => m !== GEMINI_MODEL);
+      if (discovered.length === 0) break;
+      candidateModels = discovered.slice(0, 4);
+    }
   }
+
+  return 'Gemini API 暫時無法回應（已自動重試並嘗試備援模型）：\n' + lastErrorText;
+}
+
+/**
+ * 動態查詢目前 API Key 可用的 generateContent 模型（優先 flash / lite）
+ */
+function fetchAvailableFlashModels_(apiKey) {
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return [];
+    const data = JSON.parse(res.getContentText());
+    const models = (data.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => m.name.replace(/^models\//, ''))
+      .filter(name => name.includes('gemini') && !name.includes('embedding'));
+
+    // 優先排序：flash-lite > flash > 其他 gemini
+    models.sort((a, b) => {
+      const score = n => (n.includes('lite') ? 0 : n.includes('flash') ? 1 : 2);
+      return score(a) - score(b);
+    });
+    return models;
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
+ * 一鍵測試 Gemini AI 是否正常（不寄信，直接印在執行紀錄）
+ */
+function testGeminiConnection() {
+  const sample = '- 日期：2026-11-29 | 菜單：A 菜單(基礎) | 完成率：80% | RPE強度：7/10 | 完成：椅子深蹲、扶桌伏地挺身、雙腳臀橋、死蟲式 | 未完成：彈力帶划船(沒時間) | 回饋：整體感覺不錯';
+  const reply = callGeminiCoach_(sample, '2026-11-29');
+  Logger.log(reply);
 }
 
 /**
