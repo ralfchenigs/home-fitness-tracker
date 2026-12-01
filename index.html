@@ -561,28 +561,45 @@
       4: '階段 4 · 地板躺/趴'
     };
 
-    // Curated 46+ friendly library with stance flow, equipment, mode, and SVG type
+    // Curated 46+ friendly library with stance flow, equipment, mode, and SVG type (28 exercises)
     const EXERCISE_LIBRARY = [
-      { id: 'squat_chair', name: '椅子深蹲', category: '下肢推', stance: 2, equipment: 'chair', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 45, svgType: 'squat', tip: '臀部輕觸椅面即站起，保護膝蓋' },
-      { id: 'squat_bw', name: '徒手深蹲（慢下3秒）', category: '下肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, seconds: 0, rest: 45, svgType: 'squat', tip: '下蹲放慢 3 秒，重心放腳掌中後段' },
-      { id: 'goblet_squat', name: '高腳杯啞鈴深蹲', category: '下肢推', stance: 1, equipment: 'dumbbell', mode: 'reps', sets: 3, reps: 10, seconds: 0, rest: 60, svgType: 'squat', tip: '雙手捧單顆啞鈴於胸前，挺胸下蹲' },
-      { id: 'split_squat', name: '保加利亞分腿蹲', category: '下肢推', stance: 2, equipment: 'chair', mode: 'reps', sets: 2, reps: 8, seconds: 0, rest: 60, svgType: 'lunge', tip: '後腳輕放椅面，每邊各做 8 下' },
-      { id: 'rdl_db', name: '啞鈴羅馬尼亞硬舉', category: '下肢拉', stance: 1, equipment: 'dumbbell', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 60, svgType: 'hinge', tip: '屁股往後推、微屈膝、背部打直' },
+      // 下肢推
+      { id: 'squat_bw', name: '徒手深蹲（慢下3秒）', category: '下肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'squat', tip: '下蹲放慢 3 秒，重心放腳掌中後段' },
+      { id: 'sumo_squat_bw', name: '徒手相撲寬距深蹲', category: '下肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'squat', tip: '雙腳寬於肩膀、腳尖外八，強化大腿內側與臀部' },
+      { id: 'reverse_lunge_bw', name: '徒手後撤弓箭步', category: '下肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'lunge', tip: '往後跨步比往前跨更保護膝蓋，左右交替' },
+      { id: 'high_knees_bw', name: '原地高抬腿踏步', category: '下肢推', stance: 1, equipment: 'bodyweight', mode: 'timed', sets: 2, reps: 15, workSec: 30, rest: 45, svgType: 'lunge', tip: '保持核心收緊、節奏穩定不跳躍也可' },
+      { id: 'squat_chair', name: '椅子深蹲', category: '下肢推', stance: 2, equipment: 'chair', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'squat', tip: '臀部輕觸椅面即站起，保護膝蓋' },
+      { id: 'split_squat', name: '保加利亞分腿蹲', category: '下肢推', stance: 2, equipment: 'chair', mode: 'reps', sets: 2, reps: 8, workSec: 30, rest: 60, svgType: 'lunge', tip: '後腳輕放椅面，每邊各做 15 秒或 8 下' },
+      { id: 'goblet_squat', name: '高腳杯啞鈴深蹲', category: '下肢推', stance: 1, equipment: 'dumbbell', mode: 'reps', sets: 3, reps: 10, workSec: 30, rest: 60, svgType: 'squat', tip: '雙手捧單顆啞鈴於胸前，挺胸下蹲' },
 
-      { id: 'push_wall', name: '扶牆伏地挺身', category: '上肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, seconds: 0, rest: 45, svgType: 'pushup_incline', tip: '最護肩入門，手肘往斜後方夾' },
-      { id: 'push_table', name: '扶桌/椅背伏地挺身', category: '上肢推', stance: 2, equipment: 'chair', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 45, svgType: 'pushup_incline', tip: '手肘夾 45 度，對下胸與肩膀友善' },
-      { id: 'band_row_stand', name: '站姿彈力帶划船', category: '上肢拉', stance: 1, equipment: 'band', mode: 'reps', sets: 2, reps: 12, seconds: 0, rest: 45, svgType: 'row', tip: '踩穩或固定彈力帶，肩胛骨往後夾緊' },
-      { id: 'db_row_chair', name: '單臂啞鈴划船(扶椅)', category: '上肢拉', stance: 2, equipment: 'dumbbell', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 45, svgType: 'row', tip: '單手撐椅面護腰，左右手各 10 下' },
+      // 上肢推
+      { id: 'push_wall', name: '扶牆伏地挺身', category: '上肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'pushup_incline', tip: '最護肩入門，手肘往斜後方夾' },
+      { id: 'arm_press_bw', name: '站姿空手肩推舉臂', category: '上肢推', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'bench_press', tip: '大臂夾緊耳朵向上推，改善肩關節活動度' },
+      { id: 'push_bw_std', name: '標準伏地挺身', category: '上肢推', stance: 4, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'pushup_floor', tip: '身體呈一直線，胸口靠近地面再推起' },
+      { id: 'push_table', name: '扶桌/椅背伏地挺身', category: '上肢推', stance: 2, equipment: 'chair', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'pushup_incline', tip: '手肘夾 45 度，對下胸與肩膀友善' },
+      { id: 'push_knee', name: '跪姿伏地挺身', category: '上肢推', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'pushup_floor', tip: '膝蓋著地，核心收緊不塌腰' },
+      { id: 'db_incline_press', name: '上斜啞鈴臥推(上胸)', category: '上肢推', stance: 3, equipment: 'bench', mode: 'reps', sets: 3, reps: 10, workSec: 30, rest: 60, svgType: 'bench_press', tip: '椅背調 30-45 度，專注上胸發力' },
+      { id: 'db_floor_press', name: '地板啞鈴臥推', category: '上肢推', stance: 4, equipment: 'dumbbell', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 60, svgType: 'bench_press', tip: '手肘碰地即停，安全保護肩膀' },
 
-      { id: 'band_row_sit', name: '坐姿彈力帶划船', category: '上肢拉', stance: 3, equipment: 'band', mode: 'reps', sets: 2, reps: 12, seconds: 0, rest: 45, svgType: 'row', tip: '不聳肩，手肘往後拉到腰側' },
-      { id: 'db_incline_press', name: '上斜啞鈴臥推(上胸)', category: '上肢推', stance: 3, equipment: 'bench', mode: 'reps', sets: 3, reps: 10, seconds: 0, rest: 60, svgType: 'bench_press', tip: '椅背調 30-45 度，專注上胸發力' },
+      // 上肢拉
+      { id: 'w_squeeze_bw', name: '站姿 W 字夾背', category: '上肢拉', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'ytw', tip: '雙手舉成 W 型往後夾緊肩胛骨，改善圓肩' },
+      { id: 't_squeeze_bw', name: '站姿俯身 T 字擴胸', category: '上肢拉', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'row', tip: '微俯身背部打直，雙臂向兩側展開夾背' },
+      { id: 'band_row_stand', name: '站姿彈力帶划船', category: '上肢拉', stance: 1, equipment: 'band', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'row', tip: '踩穩或固定彈力帶，肩胛骨往後夾緊' },
+      { id: 'db_row_chair', name: '單臂啞鈴划船(扶椅)', category: '上肢拉', stance: 2, equipment: 'dumbbell', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'row', tip: '單手撐椅面護腰，左右手輪流拉' },
+      { id: 'band_row_sit', name: '坐姿彈力帶划船', category: '上肢拉', stance: 3, equipment: 'band', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'row', tip: '不聳肩，手肘往後拉到腰側' },
+      { id: 'ytw_floor', name: '俯臥 Y-T-W 練背', category: '上肢拉', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'ytw', tip: '趴在墊上，用上背夾緊帶起手臂' },
 
-      { id: 'push_knee', name: '跪姿伏地挺身', category: '上肢推', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 45, svgType: 'pushup_floor', tip: '膝蓋著地，核心收緊不塌腰' },
-      { id: 'db_floor_press', name: '地板啞鈴臥推', category: '上肢推', stance: 4, equipment: 'dumbbell', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 60, svgType: 'bench_press', tip: '手肘碰地即停，安全保護肩膀' },
-      { id: 'ytw_floor', name: '俯臥 Y-T-W 練背', category: '上肢拉', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 45, svgType: 'ytw', tip: '趴在墊上，用上背夾緊帶起手臂' },
-      { id: 'bridge_floor', name: '雙腳臀橋', category: '下肢拉', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 12, seconds: 0, rest: 45, svgType: 'bridge', tip: '用臀部發力頂高骨盆，勿用下背硬拱' },
-      { id: 'deadbug', name: '死蟲式 (Dead Bug)', category: '核心', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 10, seconds: 0, rest: 45, svgType: 'deadbug', tip: '下背全程貼緊地面，動作越慢越穩' },
-      { id: 'plank', name: '棒式支撐 (Plank)', category: '核心', stance: 4, equipment: 'mat', mode: 'timed', sets: 2, reps: 0, seconds: 30, rest: 45, svgType: 'plank', tip: '夾緊臀部與腹部，身體呈一直線' }
+      // 下肢拉
+      { id: 'good_morning_bw', name: '徒手早安式髖鉸鏈', category: '下肢拉', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'hinge', tip: '雙手放耳旁，屁股往後推、背部打直感受大腿後側' },
+      { id: 'kickback_bw', name: '站姿扶牆後抬腿', category: '下肢拉', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'hinge', tip: '手扶牆壁穩定，用臀大肌把腿往後抬起' },
+      { id: 'rdl_db', name: '啞鈴羅馬尼亞硬舉', category: '下肢拉', stance: 1, equipment: 'dumbbell', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 60, svgType: 'hinge', tip: '屁股往後推、微屈膝、背部打直' },
+      { id: 'bridge_floor', name: '雙腳臀橋', category: '下肢拉', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'bridge', tip: '用臀部發力頂高骨盆，勿用下背硬拱' },
+
+      // 核心
+      { id: 'stand_twist_bw', name: '站姿提膝對側扭轉', category: '核心', stance: 1, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 12, workSec: 30, rest: 45, svgType: 'deadbug', tip: '左肘碰右膝、右肘碰左膝，免躺下練核心' },
+      { id: 'deadbug', name: '死蟲式 (Dead Bug)', category: '核心', stance: 4, equipment: 'mat', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'deadbug', tip: '下背全程貼緊地面，動作越慢越穩' },
+      { id: 'birddog_bw', name: '四足跪姿鳥狗式', category: '核心', stance: 4, equipment: 'bodyweight', mode: 'reps', sets: 2, reps: 10, workSec: 30, rest: 45, svgType: 'deadbug', tip: '對側手腳延伸，骨盆保持水平不歪斜' },
+      { id: 'plank', name: '棒式支撐 (Plank)', category: '核心', stance: 4, equipment: 'mat', mode: 'timed', sets: 2, reps: 0, workSec: 30, rest: 45, svgType: 'plank', tip: '夾緊臀部與腹部，身體呈一直線' }
     ];
 
     function getExerciseSvg(type) {
@@ -779,22 +796,24 @@
     }
 
     function autoBuildFromEquipment() {
+      const targetKey = currentMenuKey === 'B' ? 'B' : 'A';
+      const currentIds = new Set((state.menus[targetKey] || []).map(x => x.id));
       const avail = EXERCISE_LIBRARY.filter(e => state.equipment.includes(e.equipment));
       const cats = ['下肢推', '上肢推', '上肢拉', '下肢拉', '核心'];
       const picked = [];
       cats.forEach(c => {
         const matches = avail.filter(e => e.category === c);
         if (matches.length) {
-          // Prefer equipment-rich options if user selected them
-          const choice = matches[matches.length - 1];
+          const fresh = matches.filter(e => !currentIds.has(e.id));
+          const pool = fresh.length ? fresh : matches;
+          const choice = pool[Math.floor(Math.random() * pool.length)];
           picked.push(JSON.parse(JSON.stringify(choice)));
         }
       });
-      const targetKey = currentMenuKey === 'B' ? 'B' : 'A';
       state.menus[targetKey] = sortByFlow(picked);
       persistState();
       renderTodayPreview();
-      showToast(`已依現有器材重排 ${targetKey} 菜單（站姿→地板）`);
+      showToast(`已依現有器材換新 ${targetKey} 菜單（${picked.length} 個動作，站姿→地板）`);
     }
 
     // Menu Selector
