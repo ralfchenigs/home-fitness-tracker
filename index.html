@@ -902,6 +902,25 @@
     // GUIDED WORKOUT PLAYER (Hands-Free Auto-Flow + Voice & Tempo Cues)
     let voiceEnabled = true;
     let sharedAudioCtx = null;
+    let wakeLockSentinel = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
 
     function unlockAudio() {
       try {
@@ -924,10 +943,12 @@
       if (!voiceEnabled || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'zh-TW';
-        u.rate = 1.05;
-        window.speechSynthesis.speak(u);
+        setTimeout(() => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-TW';
+          u.rate = 1.05;
+          window.speechSynthesis.speak(u);
+        }, 40);
       } catch (e) {}
     }
 
@@ -955,6 +976,7 @@
         return;
       }
       clearInterval(player.timerId);
+      requestWakeLock();
       unlockAudio();
       player = {
         active: true,
@@ -978,6 +1000,7 @@
     function exitPlayer() {
       if (player.phase !== 'done' && !confirm('確定要結束這次跟練嗎？')) return;
       clearInterval(player.timerId);
+      releaseWakeLock();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       player.active = false;
       document.getElementById('playerOverlay').classList.remove('open');
@@ -1157,17 +1180,23 @@
       const ex = player.exercises[player.exIdx];
       const nextSec = Math.min(90, Math.max(15, getWorkSec(ex) + delta));
       ex.workSec = nextSec;
-      // Also persist back to saved menu if matching id exists
       ['A', 'B'].forEach(k => {
         const m = (state.menus[k] || []).find(item => item.id === ex.id || item.name === ex.name);
         if (m) m.workSec = nextSec;
       });
       persistState();
       renderTodayPreview();
-      const msg = `已將「${ex.name}」調整為 ${nextSec} 秒，下組立即套用`;
+      const hasMoreSets = player.setIdx < ex.sets;
+      const msg = hasMoreSets
+        ? `已將「${ex.name}」調整為 ${nextSec} 秒，下一輪立即套用`
+        : `已將「${ex.name}」下次預設時間調整為 ${nextSec} 秒`;
       player.adjustedNote = msg;
       const el = document.getElementById('adjustFeedbackMsg');
       if (el) el.textContent = msg;
+      if (hasMoreSets) {
+        const nextCard = document.querySelector('.next-up-card div:last-child');
+        if (nextCard) nextCard.textContent = getNextPreviewText();
+      }
       showToast(msg);
     }
 
