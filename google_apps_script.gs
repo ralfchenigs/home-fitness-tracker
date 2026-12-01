@@ -81,6 +81,16 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    if (data.action === 'generateMenu') {
+      const equip = (data.equipment && data.equipment.length) ? data.equipment.join('、') : '徒手、椅子、瑜珈墊';
+      const condition = data.condition || '精神正常、全身均衡訓練';
+      const currentMenu = data.currentMenu || '';
+      const result = callGeminiGenerateMenu_(equip, condition, currentMenu);
+      return ContentService
+        .createTextOutput(JSON.stringify(result))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const sheet = getOrCreateSheet_();
     const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
     const workoutDate = data.date || Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
@@ -200,15 +210,84 @@ function callGeminiCoach_(recentLogsText, targetDate) {
     '3. 【下次菜單微調建議】：明確告訴他下一次訓練該維持現狀、加次數/輪數，還是退階保護關節。'
   ].join('\n');
 
+  const raw = callGeminiRaw_(prompt, false);
+  return raw.ok ? raw.text : raw.error;
+}
+
+/**
+ * 請 Gemini 根據現有器材與今日狀態，回傳嚴格 JSON 格式且依「站姿→撐高→坐姿→地板」連貫排序的菜單
+ */
+function callGeminiGenerateMenu_(equip, condition, currentMenu) {
+  const prompt = [
+    '你是指導 46 歲居家重訓學員的專業教練。請根據以下條件設計今日 4～5 個動作的居家重訓菜單：',
+    `- 可用器材：${equip}`,
+    `- 今日狀態與需求：${condition}`,
+    currentMenu ? `- 目前菜單參考：${currentMenu}` : '',
+    '',
+    '【極重要排序規則】：必須嚴格按照「姿勢連貫性」由小到大排序（stance: 1=站姿, 2=扶桌/椅子撐高, 3=坐姿, 4=地板躺/趴），絕對不要讓學員在地板和站姿之間來回爬起躺下！',
+    '只能回傳純 JSON 物件（不要任何 markdown 標記或額外文字），格式如下：',
+    '{',
+    '  "summary": "一句話說明今天這份菜單的重點（25字內）",',
+    '  "exercises": [',
+    '    {',
+    '      "name": "動作名稱",',
+    '      "category": "下肢推|上肢推|上肢拉|下肢拉|核心",',
+    '      "stance": 1,',
+    '      "mode": "reps|timed",',
+    '      "sets": 2,',
+    '      "reps": 10,',
+    '      "seconds": 30,',
+    '      "rest": 45,',
+    '      "svgType": "squat|lunge|pushup_incline|pushup_floor|bench_press|row|ytw|bridge|hinge|deadbug|plank",',
+    '      "tip": "15字以內動作保護提醒"',
+    '    }',
+    '  ]',
+    '}'
+  ].join('\n');
+
+  const raw = callGeminiRaw_(prompt, true);
+  if (!raw.ok) {
+    return { status: 'error', message: raw.error };
+  }
+  try {
+    const cleaned = raw.text.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    if (!parsed.exercises || !Array.isArray(parsed.exercises)) {
+      return { status: 'error', message: 'AI 回傳格式缺少 exercises 陣列' };
+    }
+    parsed.exercises.sort((a, b) => (a.stance || 2) - (b.stance || 2));
+    return {
+      status: 'ok',
+      summary: parsed.summary || 'AI 已為你排出姿勢連貫的今日菜單',
+      exercises: parsed.exercises
+    };
+  } catch (err) {
+    return { status: 'error', message: '解析 AI 菜單 JSON 失敗：' + err.toString() };
+  }
+}
+
+/**
+ * 共用 Gemini 呼叫引擎（含自動重試與備援模型切換）
+ */
+function callGeminiRaw_(prompt, jsonMode) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!apiKey) {
+    return { ok: false, error: '⚠️ 尚未在 Apps Script 專案設定的「指令碼屬性」中填入 GEMINI_API_KEY。' };
+  }
+
+  const genConfig = {
+    temperature: jsonMode ? 0.3 : 0.6,
+    maxOutputTokens: 1000
+  };
+  if (jsonMode) {
+    genConfig.responseMimeType = 'application/json';
+  }
+
   const payload = {
     contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: {
-      temperature: 0.6,
-      maxOutputTokens: 800
-    }
+    generationConfig: genConfig
   };
 
-  // 先嘗試主模型（最多重試 2 次），若遇 503/404 則自動查詢可用模型並切換
   let candidateModels = [GEMINI_MODEL];
   let lastErrorText = '';
 
@@ -229,21 +308,20 @@ function callGeminiCoach_(recentLogsText, targetDate) {
           const json = JSON.parse(text);
 
           if (code === 200 && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) {
-            return json.candidates[0].content.parts.map(p => p.text).join('\n');
+            return { ok: true, text: json.candidates[0].content.parts.map(p => p.text).join('\n') };
           }
           lastErrorText = `[${modelName} HTTP ${code}] ${text}`;
           if (code === 503 || code === 429) {
             Utilities.sleep(1500);
             continue;
           }
-          break; // 404 or other error -> try next model
+          break;
         } catch (err) {
           lastErrorText = `[${modelName}] ${err.toString()}`;
         }
       }
     }
 
-    // 第一輪主模型失敗時，動態向 Google 查詢這個 Key 目前所有可用的閃電/輕量模型
     if (pass === 0) {
       const discovered = fetchAvailableFlashModels_(apiKey).filter(m => m !== GEMINI_MODEL);
       if (discovered.length === 0) break;
@@ -251,7 +329,7 @@ function callGeminiCoach_(recentLogsText, targetDate) {
     }
   }
 
-  return 'Gemini API 暫時無法回應（已自動重試並嘗試備援模型）：\n' + lastErrorText;
+  return { ok: false, error: 'Gemini API 暫時無法回應（已自動重試並嘗試備援模型）：\n' + lastErrorText };
 }
 
 /**
