@@ -522,6 +522,7 @@
     <div class="player-top">
       <button class="btn-sm" onclick="exitPlayer()">離開</button>
       <div class="player-prog-track"><div id="playerProgFill" class="player-prog-fill"></div></div>
+      <button class="btn-sm" id="voiceToggleBtn" onclick="toggleVoice()">語音:開</button>
       <span id="playerStepText" style="font-size:0.78rem; font-weight:700; color:var(--text-2); font-variant-numeric:tabular-nums;">1/5</span>
     </div>
 
@@ -836,7 +837,7 @@
             <div class="flow-name">${i + 1}. ${escapeHtml(ex.name)}</div>
             <div class="flow-sub">
               <span class="stance-tag">${STANCE_LABELS[ex.stance] || '階段 2'}</span>
-              <span>${ex.sets} 輪 × ${ex.mode === 'timed' ? ex.seconds + ' 秒' : ex.reps + ' 下'}</span>
+              <span>${ex.sets} 輪 × ${ex.workSec || ex.seconds || 30} 秒${ex.mode !== 'timed' && ex.reps ? `（約 ${ex.reps} 下）` : ''}</span>
             </div>
           </div>
         </div>
@@ -898,7 +899,55 @@
       }
     }
 
-    // GUIDED WORKOUT PLAYER
+    // GUIDED WORKOUT PLAYER (Hands-Free Auto-Flow + Voice & Tempo Cues)
+    let voiceEnabled = true;
+    let sharedAudioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      } catch (e) {}
+      speakText('開始今日訓練');
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('voiceToggleBtn');
+      if (btn) btn.textContent = voiceEnabled ? '語音:開' : '語音:關';
+      if (!voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-TW';
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playTone(freq = 880, dur = 0.15, vol = 0.16) {
+      try {
+        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.connect(gain); gain.connect(sharedAudioCtx.destination);
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, sharedAudioCtx.currentTime);
+        osc.start();
+        osc.stop(sharedAudioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function getWorkSec(ex) {
+      return Number(ex.workSec) || Number(ex.seconds) || 30;
+    }
+
     function startWorkoutPlayer() {
       const list = getActiveWorkoutList();
       if (!list.length) {
@@ -906,19 +955,21 @@
         return;
       }
       clearInterval(player.timerId);
+      unlockAudio();
       player = {
         active: true,
         exercises: list,
         exIdx: 0,
         setIdx: 1,
-        phase: 'work',
+        phase: 'prep',
         timerId: null,
         secLeft: 0,
         secTotal: 0,
         paused: false,
         completedNames: [],
         missedItems: [],
-        rpe: 7
+        rpe: 7,
+        adjustedNote: ''
       };
       document.getElementById('playerOverlay').classList.add('open');
       renderPlayer();
@@ -927,6 +978,7 @@
     function exitPlayer() {
       if (player.phase !== 'done' && !confirm('確定要結束這次跟練嗎？')) return;
       clearInterval(player.timerId);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       player.active = false;
       document.getElementById('playerOverlay').classList.remove('open');
     }
@@ -940,6 +992,8 @@
       if (player.phase === 'done') {
         document.getElementById('playerProgFill').style.width = '100%';
         document.getElementById('playerStepText').textContent = '完成';
+        speakText('訓練完成，辛苦了！');
+        playTone(1046, 0.3, 0.2);
         const doneCount = player.completedNames.length;
         const pct = Math.round((doneCount / totalEx) * 100);
         body.innerHTML = `
@@ -952,7 +1006,7 @@
               <button class="rpe-card active-good" onclick="setPlayerRpe(7, this)"><div class="t">剛剛好</div><div class="s">RPE 6-8</div></button>
               <button class="rpe-card" onclick="setPlayerRpe(9, this)"><div class="t">太吃力</div><div class="s">RPE 9-10</div></button>
             </div>
-            <textarea id="playerNotes" rows="2" placeholder="身體感受或備註（選填，例如：左肩稍微緊）"></textarea>
+            <textarea id="playerNotes" rows="2" placeholder="身體感受或備註（選填）"></textarea>
           </div>
         `;
         footer.innerHTML = `<button class="btn-start" onclick="submitPlayerWorkout()">儲存並同步今日紀錄</button>`;
@@ -964,72 +1018,115 @@
       document.getElementById('playerProgFill').style.width = `${progPct}%`;
       document.getElementById('playerStepText').textContent = `${player.exIdx + 1}/${totalEx}`;
 
-      if (player.phase === 'work') {
-        const isTimed = ex.mode === 'timed';
+      if (player.phase === 'prep') {
+        player.secLeft = 4;
+        speakText(`準備，${ex.name}，第 ${player.setIdx} 輪`);
         body.innerHTML = `
-          <div class="player-stage-pill">${STANCE_LABELS[ex.stance] || '階段 2'}</div>
+          <div class="player-stage-pill" style="background:var(--amber-soft); color:var(--amber);">準備就位 · ${STANCE_LABELS[ex.stance] || ''}</div>
           <div class="player-svg-stage">${getExerciseSvg(ex.svgType)}</div>
-          <div class="player-set-badge">第 ${player.setIdx} / ${ex.sets} 輪</div>
+          <div class="player-set-badge">第 ${player.setIdx} / ${ex.sets} 輪 · 預備倒數</div>
           <h2 class="player-ex-name">${escapeHtml(ex.name)}</h2>
-          <div id="workTargetDisplay" class="player-target-big">${isTimed ? formatSec(ex.seconds || 30) : `${ex.reps} 下`}</div>
+          <div id="prepSecDisplay" class="player-target-big" style="color:var(--amber);">4</div>
           <p class="player-tip">${escapeHtml(ex.tip)}</p>
-          <div style="margin-top:14px; display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
-            <span style="font-size:0.74rem; color:var(--text-3); align-self:center;">想跳過這動作：</span>
+        `;
+        footer.innerHTML = `<button class="btn-secondary" style="margin-top:0;" onclick="player.phase='work';renderPlayer();">略過預備，立即開始</button>`;
+
+        player.timerId = setInterval(() => {
+          player.secLeft--;
+          const el = document.getElementById('prepSecDisplay');
+          if (el) el.textContent = Math.max(1, player.secLeft);
+          if (player.secLeft > 0) playTone(660, 0.08, 0.12);
+          if (player.secLeft <= 0) {
+            clearInterval(player.timerId);
+            playTone(1046, 0.2, 0.2);
+            speakText('開始');
+            player.phase = 'work';
+            renderPlayer();
+          }
+        }, 1000);
+        return;
+      }
+
+      if (player.phase === 'work') {
+        const workSec = getWorkSec(ex);
+        player.secTotal = workSec;
+        player.secLeft = workSec;
+        player.paused = false;
+        player.adjustedNote = '';
+
+        body.innerHTML = `
+          <div class="player-stage-pill">${STANCE_LABELS[ex.stance] || '階段 2'} · 跟隨節奏音</div>
+          <div class="player-svg-stage">${getExerciseSvg(ex.svgType)}</div>
+          <div class="player-set-badge">第 ${player.setIdx} / ${ex.sets} 輪${ex.mode !== 'timed' && ex.reps ? ` · 目標約 ${ex.reps} 下` : ''}</div>
+          <h2 class="player-ex-name">${escapeHtml(ex.name)}</h2>
+          <div id="workTargetDisplay" class="player-target-big" style="color:var(--accent);">${formatSec(workSec)}</div>
+          <p class="player-tip">${escapeHtml(ex.tip)}</p>
+          <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+            <span style="font-size:0.72rem; color:var(--text-3); align-self:center;">跳過此動作：</span>
             <button class="chip" onclick="skipCurrentExercise('沒時間')">沒時間</button>
             <button class="chip" onclick="skipCurrentExercise('太累了')">太累</button>
             <button class="chip" onclick="skipCurrentExercise('關節微痠')">關節微痠</button>
           </div>
         `;
 
-        if (isTimed) {
-          player.secTotal = ex.seconds || 30;
-          player.secLeft = player.secTotal;
-          player.paused = false;
-          footer.innerHTML = `
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <button class="btn-secondary" style="margin-top:0;" id="pauseWorkBtn" onclick="toggleWorkPause()">暫停計時</button>
-              <button class="btn-start" style="padding:12px;" onclick="completeCurrentSet()">提前完成這組</button>
-            </div>
-          `;
-          player.timerId = setInterval(() => {
-            if (player.paused) return;
-            player.secLeft--;
-            const el = document.getElementById('workTargetDisplay');
-            if (el) el.textContent = formatSec(Math.max(0, player.secLeft));
-            if (player.secLeft <= 0) {
-              clearInterval(player.timerId);
-              playBeep(880);
-              completeCurrentSet();
-            }
-          }, 1000);
-        } else {
-          footer.innerHTML = `
-            <button class="btn-start" onclick="completeCurrentSet()">
-              ✓ 完成這組（自動休息 ${ex.rest || 45} 秒）
-            </button>
-          `;
-        }
+        footer.innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn-secondary" style="margin-top:0;" id="pauseWorkBtn" onclick="toggleWorkPause()">暫停</button>
+            <button class="btn-start" style="padding:12px;" onclick="completeCurrentSet()">提前結束這組</button>
+          </div>
+        `;
+
+        player.timerId = setInterval(() => {
+          if (player.paused) return;
+          player.secLeft--;
+          const el = document.getElementById('workTargetDisplay');
+          if (el) el.textContent = formatSec(Math.max(0, player.secLeft));
+
+          const elapsed = player.secTotal - player.secLeft;
+          if (player.secLeft > 3 && elapsed > 0 && elapsed % 3 === 0) {
+            playTone(520, 0.04, 0.07); // 3秒節奏提示音
+          } else if (player.secLeft > 0 && player.secLeft <= 3) {
+            playTone(740, 0.08, 0.14);
+          }
+
+          if (player.secLeft <= 0) {
+            clearInterval(player.timerId);
+            playTone(988, 0.22, 0.2);
+            completeCurrentSet();
+          }
+        }, 1000);
       } else if (player.phase === 'rest') {
         const nextInfo = getNextPreviewText();
         const restSec = ex.rest || 45;
         player.secTotal = restSec;
         player.secLeft = restSec;
+        speakText(`休息 ${restSec} 秒。接下來是 ${nextInfo}`);
 
         body.innerHTML = `
-          <div class="player-stage-pill" style="background:var(--sky-soft); color:var(--sky);">組間休息 · 調整呼吸</div>
-          <div class="rest-ring-box">
+          <div class="player-stage-pill" style="background:var(--sky-soft); color:var(--sky);">組間休息 · 免碰手機自動倒數</div>
+          <div class="rest-ring-box" style="margin:10px 0 12px;">
             <svg viewBox="0 0 170 170">
               <circle class="rest-ring-bg" cx="85" cy="85" r="75"></circle>
               <circle id="restRingFg" class="rest-ring-fg" cx="85" cy="85" r="75"></circle>
             </svg>
             <div class="rest-center">
               <div id="restSecText" class="rest-sec">${restSec}</div>
-              <div style="font-size:0.75rem; color:var(--text-2);">秒後開始</div>
+              <div style="font-size:0.74rem; color:var(--text-2);">秒後自動開始</div>
             </div>
           </div>
+
+          <div style="width:100%; margin-bottom:10px;">
+            <div style="font-size:0.74rem; color:var(--text-2); margin-bottom:6px;">剛才的時間節奏如何？（選填微調，不點則維持原秒數）</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="chip" style="padding:8px; border-radius:10px;" onclick="adjustWorkTime(10)">太趕/沒做完 · 下組 +10秒</button>
+              <button class="chip" style="padding:8px; border-radius:10px;" onclick="adjustWorkTime(-5)">太輕鬆 · 下組 -5秒</button>
+            </div>
+            <div id="adjustFeedbackMsg" style="font-size:0.74rem; color:var(--accent); margin-top:5px;">${player.adjustedNote}</div>
+          </div>
+
           <div class="next-up-card">
             <div style="font-size:0.72rem; color:var(--accent); font-weight:700; margin-bottom:2px;">接下來</div>
-            <div style="font-size:0.95rem; font-weight:700;">${escapeHtml(nextInfo)}</div>
+            <div style="font-size:0.92rem; font-weight:700;">${escapeHtml(nextInfo)}</div>
           </div>
         `;
 
@@ -1047,19 +1144,37 @@
           const fg = document.getElementById('restRingFg');
           if (txt) txt.textContent = Math.max(0, player.secLeft);
           if (fg) fg.style.strokeDashoffset = circ * (1 - Math.max(0, player.secLeft) / player.secTotal);
+          if (player.secLeft === 5) speakText('準備開始下一個動作');
           if (player.secLeft <= 0) {
             clearInterval(player.timerId);
-            playBeep(1046);
             advanceFromRest();
           }
         }, 1000);
       }
     }
 
+    function adjustWorkTime(delta) {
+      const ex = player.exercises[player.exIdx];
+      const nextSec = Math.min(90, Math.max(15, getWorkSec(ex) + delta));
+      ex.workSec = nextSec;
+      // Also persist back to saved menu if matching id exists
+      ['A', 'B'].forEach(k => {
+        const m = (state.menus[k] || []).find(item => item.id === ex.id || item.name === ex.name);
+        if (m) m.workSec = nextSec;
+      });
+      persistState();
+      renderTodayPreview();
+      const msg = `已將「${ex.name}」調整為 ${nextSec} 秒，下組立即套用`;
+      player.adjustedNote = msg;
+      const el = document.getElementById('adjustFeedbackMsg');
+      if (el) el.textContent = msg;
+      showToast(msg);
+    }
+
     function toggleWorkPause() {
       player.paused = !player.paused;
       const btn = document.getElementById('pauseWorkBtn');
-      if (btn) btn.textContent = player.paused ? '繼續計時' : '暫停計時';
+      if (btn) btn.textContent = player.paused ? '繼續' : '暫停';
     }
 
     function completeCurrentSet() {
@@ -1068,7 +1183,6 @@
       if (player.setIdx >= ex.sets && !player.completedNames.includes(ex.name)) {
         player.completedNames.push(ex.name);
       }
-      // If very last set of very last exercise -> finish directly!
       if (player.exIdx === player.exercises.length - 1 && player.setIdx >= ex.sets) {
         player.phase = 'done';
         renderPlayer();
@@ -1094,7 +1208,7 @@
         player.exIdx++;
         player.setIdx = 1;
       }
-      player.phase = 'work';
+      player.phase = 'prep';
       renderPlayer();
     }
 
@@ -1107,7 +1221,7 @@
       } else {
         player.exIdx++;
         player.setIdx = 1;
-        player.phase = 'work';
+        player.phase = 'prep';
       }
       renderPlayer();
     }
@@ -1115,10 +1229,10 @@
     function getNextPreviewText() {
       const ex = player.exercises[player.exIdx];
       if (player.setIdx < ex.sets) {
-        return `${ex.name} · 第 ${player.setIdx + 1} / ${ex.sets} 輪`;
+        return `${ex.name} 第 ${player.setIdx + 1} 輪（${getWorkSec(ex)} 秒）`;
       }
       const nextEx = player.exercises[player.exIdx + 1];
-      return `${nextEx.name}（${STANCE_LABELS[nextEx.stance] || ''}）`;
+      return `${nextEx.name}（${getWorkSec(nextEx)} 秒）`;
     }
 
     function setPlayerRpe(val, btn) {
@@ -1204,11 +1318,11 @@
               </div>
             </div>
             <div class="stepper-box">
-              <div class="stepper-lbl">${ex.mode === 'timed' ? '秒數' : '次數'}</div>
+              <div class="stepper-lbl">執行(秒)</div>
               <div class="stepper-ctrl">
-                <button class="step-btn" onclick="stepEx(${idx}, '${ex.mode === 'timed' ? 'seconds' : 'reps'}', ${ex.mode === 'timed' ? -5 : -2})">-</button>
-                <span class="step-val">${ex.mode === 'timed' ? ex.seconds + 's' : ex.reps}</span>
-                <button class="step-btn" onclick="stepEx(${idx}, '${ex.mode === 'timed' ? 'seconds' : 'reps'}', ${ex.mode === 'timed' ? 5 : 2})">+</button>
+                <button class="step-btn" onclick="stepEx(${idx}, 'workSec', -5)">-</button>
+                <span class="step-val">${getWorkSec(ex)}s</span>
+                <button class="step-btn" onclick="stepEx(${idx}, 'workSec', 5)">+</button>
               </div>
             </div>
             <div class="stepper-box">
@@ -1226,9 +1340,10 @@
 
     function stepEx(idx, field, delta) {
       const ex = state.menus[editMenuKey][idx];
-      const min = field === 'sets' ? 1 : field === 'rest' ? 15 : 5;
-      const max = field === 'sets' ? 5 : field === 'rest' ? 120 : 60;
-      ex[field] = Math.min(max, Math.max(min, (Number(ex[field]) || min) + delta));
+      const cur = field === 'workSec' ? getWorkSec(ex) : (Number(ex[field]) || (field === 'sets' ? 2 : 45));
+      const min = field === 'sets' ? 1 : 15;
+      const max = field === 'sets' ? 5 : field === 'rest' ? 120 : 90;
+      ex[field] = Math.min(max, Math.max(min, cur + delta));
       persistState();
       renderMenuEditor();
       renderTodayPreview();
