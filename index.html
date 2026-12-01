@@ -344,6 +344,63 @@
       padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
       z-index: 200; display: none; box-shadow: 0 10px 28px rgba(0,0,0,0.6); white-space: nowrap;
     }
+
+    /* Animated SVG Exercise Demonstrations (3s tempo loop) */
+    @keyframes animSquat {
+      0%, 100% { transform: translateY(-12px); }
+      55%, 70% { transform: translateY(8px); }
+    }
+    @keyframes animPushIncline {
+      0%, 100% { transform: rotate(-10deg); }
+      55%, 70% { transform: rotate(8deg); }
+    }
+    @keyframes animPushFloor {
+      0%, 100% { transform: translateY(-8px); }
+      55%, 70% { transform: translateY(6px); }
+    }
+    @keyframes animPress {
+      0%, 100% { transform: translateY(14px); }
+      50%, 65% { transform: translateY(-6px); }
+    }
+    @keyframes animRow {
+      0%, 100% { transform: translate(12px, 6px); }
+      50%, 65% { transform: translate(-8px, -4px); }
+    }
+    @keyframes animYtw {
+      0%, 100% { transform: rotate(12deg); }
+      50%, 65% { transform: rotate(-12deg); }
+    }
+    @keyframes animBridge {
+      0%, 100% { transform: translateY(14px); }
+      50%, 65% { transform: translateY(-4px); }
+    }
+    @keyframes animHinge {
+      0%, 100% { transform: rotate(22deg); }
+      55%, 70% { transform: rotate(-8deg); }
+    }
+    @keyframes animDeadbugArm {
+      0%, 100% { transform: rotate(0deg); }
+      50%, 65% { transform: rotate(-42deg); }
+    }
+    @keyframes animDeadbugLeg {
+      0%, 100% { transform: translateX(0px); }
+      50%, 65% { transform: translateX(22px); }
+    }
+    @keyframes animPlankPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .anim-squat { animation: animSquat 3s ease-in-out infinite; }
+    .anim-push-incline { transform-origin: 54px 104px; animation: animPushIncline 3s ease-in-out infinite; }
+    .anim-push-floor { animation: animPushFloor 3s ease-in-out infinite; }
+    .anim-press { animation: animPress 3s ease-in-out infinite; }
+    .anim-row { animation: animRow 3s ease-in-out infinite; }
+    .anim-ytw { transform-origin: 138px 86px; animation: animYtw 3s ease-in-out infinite; }
+    .anim-bridge { animation: animBridge 3s ease-in-out infinite; }
+    .anim-hinge { transform-origin: 94px 64px; animation: animHinge 3s ease-in-out infinite; }
+    .anim-db-arm { transform-origin: 80px 92px; animation: animDeadbugArm 3s ease-in-out infinite; }
+    .anim-db-leg { animation: animDeadbugLeg 3s ease-in-out infinite; }
+    .anim-plank { animation: animPlankPulse 2s ease-in-out infinite; }
   </style>
 </head>
 <body>
@@ -622,18 +679,24 @@
           ${floor}
           <rect x="34" y="72" width="32" height="34" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
           <text x="38" y="93" ${sub}>椅面</text>
-          <circle cx="106" cy="26" r="9" ${head}/>
-          <line x1="104" y1="36" x2="88" y2="68" ${torso}/>
-          <path d="M88 68 L118 72 L120 105" ${limb}/>
-          <path d="M100 42 L134 50" ${limb}/>
+          <path d="M120 72 L120 105" ${limb}/>
+          <g class="anim-squat">
+            <circle cx="106" cy="30" r="9" ${head}/>
+            <line x1="104" y1="40" x2="88" y2="70" ${torso}/>
+            <path d="M88 70 L120 72" ${limb}/>
+            <path d="M100 46 L134 54" ${limb}/>
+          </g>
           <path d="M150 42 L150 74 M144 67 L150 75 L156 67" ${arrow}/>
           <text x="156" y="62" ${lbl}>臀後坐</text>
         </svg>`,
         lunge: `<svg viewBox="0 0 220 120" width="100%" height="100%">
           ${floor}
-          <circle cx="110" cy="24" r="9" ${head}/>
-          <line x1="110" y1="34" x2="108" y2="66" ${torso}/>
-          <path d="M108 66 L136 74 L136 105 M108 66 L76 80 L62 105" ${limb}/>
+          <path d="M136 76 L136 105 M76 82 L62 105" ${limb}/>
+          <g class="anim-squat">
+            <circle cx="110" cy="28" r="9" ${head}/>
+            <line x1="110" y1="38" x2="108" y2="68" ${torso}/>
+            <path d="M108 68 L136 76 M108 68 L76 82" ${limb}/>
+          </g>
           <path d="M156 50 L156 80 M150 73 L156 81 L162 73" ${arrow}/>
           <text x="162" y="68" ${lbl}>垂直下蹲</text>
         </svg>`,
@@ -641,17 +704,21 @@
           ${floor}
           <rect x="148" y="48" width="26" height="58" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
           <text x="151" y="82" ${sub}>牆/桌</text>
-          <circle cx="118" cy="30" r="9" ${head}/>
-          <line x1="112" y1="39" x2="54" y2="104" ${torso}/>
-          <line x1="108" y1="45" x2="148" y2="54" ${limb}/>
+          <g class="anim-push-incline">
+            <circle cx="118" cy="30" r="9" ${head}/>
+            <line x1="112" y1="39" x2="54" y2="104" ${torso}/>
+            <line x1="108" y1="45" x2="148" y2="54" ${limb}/>
+          </g>
           <path d="M84 30 L106 44 M99 46 L107 45 L105 37" ${arrow}/>
           <text x="20" y="34" ${lbl}>手肘夾45°</text>
         </svg>`,
         pushup_floor: `<svg viewBox="0 0 220 120" width="100%" height="100%">
           ${floor}
-          <circle cx="164" cy="56" r="9" ${head}/>
-          <line x1="154" y1="62" x2="66" y2="96" ${torso}/>
-          <path d="M66 96 L40 104 M146 66 L150 104" ${limb}/>
+          <path d="M40 104 L66 96 M150 104 L146 72" ${limb}/>
+          <g class="anim-push-floor">
+            <circle cx="164" cy="56" r="9" ${head}/>
+            <line x1="154" y1="62" x2="66" y2="96" ${torso}/>
+          </g>
           <path d="M112 36 L112 60 M106 53 L112 61 L118 53" ${arrow}/>
           <text x="20" y="40" ${lbl}>身體一直線</text>
         </svg>`,
@@ -660,8 +727,10 @@
           <circle cx="56" cy="84" r="9" ${head}/>
           <line x1="66" y1="88" x2="132" y2="88" ${torso}/>
           <path d="M132 88 L152 70 L166 104" ${limb}/>
-          <line x1="90" y1="88" x2="90" y2="44" ${limb}/>
-          <rect x="78" y="36" width="24" height="9" rx="3" fill="#a3e635"/>
+          <g class="anim-press">
+            <line x1="90" y1="82" x2="90" y2="44" ${limb}/>
+            <rect x="78" y="36" width="24" height="9" rx="3" fill="#a3e635"/>
+          </g>
           <path d="M120 62 L120 32 M114 39 L120 31 L126 39" ${arrow}/>
           <text x="128" y="44" ${lbl}>垂直上推</text>
         </svg>`,
@@ -669,7 +738,11 @@
           ${floor}
           <circle cx="136" cy="30" r="9" ${head}/>
           <line x1="128" y1="39" x2="96" y2="66" ${torso}/>
-          <path d="M96 66 L86 104 M96 66 L116 104 M120 46 L132 76" ${limb}/>
+          <path d="M96 66 L86 104 M96 66 L116 104" ${limb}/>
+          <g class="anim-row">
+            <path d="M120 46 L110 72" ${limb}/>
+            <circle cx="110" cy="74" r="5" fill="#a3e635"/>
+          </g>
           <path d="M110 58 L76 52 M83 46 L74 52 L81 59" ${arrow}/>
           <text x="18" y="48" ${lbl}>肩胛往後夾</text>
         </svg>`,
@@ -677,23 +750,30 @@
           ${floor}
           <circle cx="158" cy="84" r="8" ${head}/>
           <line x1="148" y1="88" x2="54" y2="96" ${torso}/>
-          <line x1="138" y1="86" x2="176" y2="54" ${limb}/>
+          <g class="anim-ytw">
+            <line x1="138" y1="86" x2="176" y2="54" ${limb}/>
+          </g>
           <path d="M130 56 L156 42 M149 38 L157 41 L154 50" ${arrow}/>
           <text x="20" y="46" ${lbl}>夾背抬起手臂</text>
         </svg>`,
         bridge: `<svg viewBox="0 0 220 120" width="100%" height="100%">
           ${floor}
           <circle cx="52" cy="90" r="8" ${head}/>
-          <line x1="62" y1="92" x2="118" y2="64" ${torso}/>
-          <path d="M118 64 L148 104 M68 94 L110 98" ${limb}/>
+          <path d="M148 104 L118 68" ${limb}/>
+          <g class="anim-bridge">
+            <line x1="62" y1="92" x2="118" y2="68" ${torso}/>
+          </g>
           <path d="M116 54 L116 28 M110 35 L116 27 L122 35" ${arrow}/>
           <text x="126" y="38" ${lbl}>臀部頂高</text>
         </svg>`,
         hinge: `<svg viewBox="0 0 220 120" width="100%" height="100%">
           ${floor}
-          <circle cx="144" cy="36" r="9" ${head}/>
-          <line x1="136" y1="43" x2="94" y2="64" ${torso}/>
-          <path d="M94 64 L102 104 M126 48 L132 82" ${limb}/>
+          <path d="M94 64 L102 104" ${limb}/>
+          <g class="anim-hinge">
+            <circle cx="144" cy="36" r="9" ${head}/>
+            <line x1="136" y1="43" x2="94" y2="64" ${torso}/>
+            <path d="M126 48 L132 82" ${limb}/>
+          </g>
           <path d="M78 64 L52 64 M59 58 L51 64 L59 70" ${arrow}/>
           <text x="16" y="48" ${lbl}>背打直臀後推</text>
         </svg>`,
@@ -701,8 +781,8 @@
           ${floor}
           <circle cx="54" cy="88" r="8" ${head}/>
           <line x1="64" y1="94" x2="128" y2="94" ${torso}/>
-          <path d="M80 92 L80 48 M128 94 L128 60 L158 60" ${limb}/>
-          <path d="M164 60 L182 78" ${arrow}/>
+          <g class="anim-db-arm"><path d="M80 92 L80 48" ${limb}/></g>
+          <g class="anim-db-leg"><path d="M128 94 L128 60 L158 60" ${limb}/></g>
           <text x="86" y="36" ${lbl}>下背貼緊地面</text>
         </svg>`,
         plank: `<svg viewBox="0 0 220 120" width="100%" height="100%">
@@ -710,7 +790,7 @@
           <circle cx="168" cy="60" r="8" ${head}/>
           <line x1="158" y1="66" x2="54" y2="96" ${torso}/>
           <path d="M150 70 L150 98 L168 98" ${limb}/>
-          <line x1="86" y1="54" x2="136" y2="54" ${arrow}/>
+          <line class="anim-plank" x1="86" y1="54" x2="136" y2="54" ${arrow}/>
           <text x="58" y="42" ${lbl}>收腹夾臀一直線</text>
         </svg>`
       };
