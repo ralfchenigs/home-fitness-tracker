@@ -602,84 +602,116 @@
       { id: 'plank', name: '棒式支撐 (Plank)', category: '核心', stance: 4, equipment: 'mat', mode: 'timed', sets: 2, reps: 0, workSec: 30, rest: 45, svgType: 'plank', tip: '夾緊臀部與腹部，身體呈一直線' }
     ];
 
+    function openVideoDemo(name, ev) {
+      if (ev) ev.stopPropagation();
+      const q = encodeURIComponent(`${name} 正確姿勢 教學`);
+      window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank', 'noopener');
+    }
+
     function getExerciseSvg(type) {
-      const s = 'stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-      const a = 'stroke="#a3e635" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-      const h = 'fill="#f8fafc"';
+      const torso = 'stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+      const limb = 'stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+      const arrow = 'stroke="#a3e635" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+      const head = 'fill="#f8fafc"';
+      const lbl = 'fill="#a3e635" font-size="11" font-weight="700" font-family="Noto Sans TC, sans-serif"';
+      const sub = 'fill="#94a3b8" font-size="10" font-family="Noto Sans TC, sans-serif"';
+      const floor = '<line x1="16" y1="106" x2="204" y2="106" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>';
+
       const svgs = {
-        squat: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="105" x2="160" y2="105" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <rect x="42" y="72" width="28" height="33" rx="3" stroke="rgba(255,255,255,0.22)" stroke-width="2" fill="none"/>
-          <circle cx="88" cy="30" r="8" ${h}/>
-          <path d="M88 40 L76 68 L104 72 L106 104" ${s}/>
-          <path d="M84 46 L114 54" ${s}/>
-          <path d="M132 45 L132 75 M126 68 L132 76 L138 68" ${a}/>
+        squat: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <rect x="34" y="72" width="32" height="34" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <text x="38" y="93" ${sub}>椅面</text>
+          <circle cx="106" cy="26" r="9" ${head}/>
+          <line x1="104" y1="36" x2="88" y2="68" ${torso}/>
+          <path d="M88 68 L118 72 L120 105" ${limb}/>
+          <path d="M100 42 L134 50" ${limb}/>
+          <path d="M150 42 L150 74 M144 67 L150 75 L156 67" ${arrow}/>
+          <text x="156" y="62" ${lbl}>臀後坐</text>
         </svg>`,
-        lunge: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="105" x2="160" y2="105" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <rect x="28" y="74" width="24" height="31" rx="3" stroke="rgba(255,255,255,0.22)" stroke-width="2" fill="none"/>
-          <circle cx="96" cy="28" r="8" ${h}/>
-          <path d="M96 38 L94 68 L116 74 L116 104 M94 68 L68 78 L42 74" ${s}/>
-          <path d="M136 52 L136 82 M130 75 L136 83 L142 75" ${a}/>
+        lunge: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="110" cy="24" r="9" ${head}/>
+          <line x1="110" y1="34" x2="108" y2="66" ${torso}/>
+          <path d="M108 66 L136 74 L136 105 M108 66 L76 80 L62 105" ${limb}/>
+          <path d="M156 50 L156 80 M150 73 L156 81 L162 73" ${arrow}/>
+          <text x="162" y="68" ${lbl}>垂直下蹲</text>
         </svg>`,
-        pushup_incline: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="105" x2="160" y2="105" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <line x1="128" y1="54" x2="128" y2="105" stroke="rgba(255,255,255,0.25)" stroke-width="4"/>
-          <line x1="115" y1="54" x2="142" y2="54" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="102" cy="36" r="8" ${h}/>
-          <path d="M96 44 L44 104 M92 48 L120 54" ${s}/>
-          <path d="M74 34 L94 48 M87 50 L95 49 L93 41" ${a}/>
+        pushup_incline: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <rect x="148" y="48" width="26" height="58" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <text x="151" y="82" ${sub}>牆/桌</text>
+          <circle cx="118" cy="30" r="9" ${head}/>
+          <line x1="112" y1="39" x2="54" y2="104" ${torso}/>
+          <line x1="108" y1="45" x2="148" y2="54" ${limb}/>
+          <path d="M84 30 L106 44 M99 46 L107 45 L105 37" ${arrow}/>
+          <text x="20" y="34" ${lbl}>手肘夾45°</text>
         </svg>`,
-        pushup_floor: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="102" x2="160" y2="102" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="132" cy="64" r="8" ${h}/>
-          <path d="M124 68 L56 96 L38 100 M120 72 L124 100" ${s}/>
-          <path d="M92 44 L92 68 M86 62 L92 69 L98 62" ${a}/>
+        pushup_floor: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="164" cy="56" r="9" ${head}/>
+          <line x1="154" y1="62" x2="66" y2="96" ${torso}/>
+          <path d="M66 96 L40 104 M146 66 L150 104" ${limb}/>
+          <path d="M112 36 L112 60 M106 53 L112 61 L118 53" ${arrow}/>
+          <text x="20" y="40" ${lbl}>身體一直線</text>
         </svg>`,
-        bench_press: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="102" x2="160" y2="102" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="48" cy="86" r="8" ${h}/>
-          <path d="M56 90 L106 90 L124 72 L138 100" ${s}/>
-          <path d="M76 90 L76 50" ${s}/>
-          <rect x="66" y="42" width="20" height="8" rx="3" fill="#a3e635"/>
-          <path d="M96 64 L96 36 M90 43 L96 35 L102 43" ${a}/>
+        bench_press: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="56" cy="84" r="9" ${head}/>
+          <line x1="66" y1="88" x2="132" y2="88" ${torso}/>
+          <path d="M132 88 L152 70 L166 104" ${limb}/>
+          <line x1="90" y1="88" x2="90" y2="44" ${limb}/>
+          <rect x="78" y="36" width="24" height="9" rx="3" fill="#a3e635"/>
+          <path d="M120 62 L120 32 M114 39 L120 31 L126 39" ${arrow}/>
+          <text x="128" y="44" ${lbl}>垂直上推</text>
         </svg>`,
-        row: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="104" x2="160" y2="104" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="118" cy="34" r="8" ${h}/>
-          <path d="M112 42 L82 68 L74 103 M82 68 L104 103 M106 48 L120 78" ${s}/>
-          <path d="M96 56 L72 52 M78 46 L70 52 L77 58" ${a}/>
+        row: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="136" cy="30" r="9" ${head}/>
+          <line x1="128" y1="39" x2="96" y2="66" ${torso}/>
+          <path d="M96 66 L86 104 M96 66 L116 104 M120 46 L132 76" ${limb}/>
+          <path d="M110 58 L76 52 M83 46 L74 52 L81 59" ${arrow}/>
+          <text x="18" y="48" ${lbl}>肩胛往後夾</text>
         </svg>`,
-        ytw: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="100" x2="160" y2="100" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="130" cy="84" r="7" ${h}/>
-          <path d="M122 88 L42 96 M116 86 L142 64" ${s}/>
-          <path d="M108 58 L130 46 M124 42 L132 45 L129 53" ${a}/>
+        ytw: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="158" cy="84" r="8" ${head}/>
+          <line x1="148" y1="88" x2="54" y2="96" ${torso}/>
+          <line x1="138" y1="86" x2="176" y2="54" ${limb}/>
+          <path d="M130 56 L156 42 M149 38 L157 41 L154 50" ${arrow}/>
+          <text x="20" y="46" ${lbl}>夾背抬起手臂</text>
         </svg>`,
-        bridge: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="102" x2="160" y2="102" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="44" cy="90" r="8" ${h}/>
-          <path d="M52 94 L98 66 L124 100 M56 96 L94 98" ${s}/>
-          <path d="M94 56 L94 34 M88 41 L94 33 L100 41" ${a}/>
+        bridge: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="52" cy="90" r="8" ${head}/>
+          <line x1="62" y1="92" x2="118" y2="64" ${torso}/>
+          <path d="M118 64 L148 104 M68 94 L110 98" ${limb}/>
+          <path d="M116 54 L116 28 M110 35 L116 27 L122 35" ${arrow}/>
+          <text x="126" y="38" ${lbl}>臀部頂高</text>
         </svg>`,
-        hinge: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="104" x2="160" y2="104" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="120" cy="40" r="8" ${h}/>
-          <path d="M114 46 L78 66 L86 103 M108 52 L114 84" ${s}/>
-          <rect x="106" y="82" width="16" height="7" rx="3" fill="#a3e635"/>
-          <path d="M62 66 L44 66 M50 60 L43 66 L50 72" ${a}/>
+        hinge: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="144" cy="36" r="9" ${head}/>
+          <line x1="136" y1="43" x2="94" y2="64" ${torso}/>
+          <path d="M94 64 L102 104 M126 48 L132 82" ${limb}/>
+          <path d="M78 64 L52 64 M59 58 L51 64 L59 70" ${arrow}/>
+          <text x="16" y="48" ${lbl}>背打直臀後推</text>
         </svg>`,
-        deadbug: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="102" x2="160" y2="102" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="48" cy="88" r="8" ${h}/>
-          <path d="M56 94 L112 94 M68 92 L68 54 M112 94 L112 62 L138 62" ${s}/>
-          <path d="M144 62 L158 76" ${a}/>
+        deadbug: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="54" cy="88" r="8" ${head}/>
+          <line x1="64" y1="94" x2="128" y2="94" ${torso}/>
+          <path d="M80 92 L80 48 M128 94 L128 60 L158 60" ${limb}/>
+          <path d="M164 60 L182 78" ${arrow}/>
+          <text x="86" y="36" ${lbl}>下背貼緊地面</text>
         </svg>`,
-        plank: `<svg viewBox="0 0 180 120" width="100%" height="100%">
-          <line x1="20" y1="102" x2="160" y2="102" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <circle cx="136" cy="64" r="8" ${h}/>
-          <path d="M128 70 L42 98 M124 74 L124 98 L138 98" ${s}/>
-          <path d="M74 62 L106 62" ${a}/>
+        plank: `<svg viewBox="0 0 220 120" width="100%" height="100%">
+          ${floor}
+          <circle cx="168" cy="60" r="8" ${head}/>
+          <line x1="158" y1="66" x2="54" y2="96" ${torso}/>
+          <path d="M150 70 L150 98 L168 98" ${limb}/>
+          <line x1="86" y1="54" x2="136" y2="54" ${arrow}/>
+          <text x="58" y="42" ${lbl}>收腹夾臀一直線</text>
         </svg>`
       };
       return svgs[type] || svgs.squat;
@@ -856,9 +888,10 @@
             <div class="flow-name">${i + 1}. ${escapeHtml(ex.name)}</div>
             <div class="flow-sub">
               <span class="stance-tag">${STANCE_LABELS[ex.stance] || '階段 2'}</span>
-              <span>${ex.sets} 輪 × ${ex.workSec || ex.seconds || 30} 秒${ex.mode !== 'timed' && ex.reps ? `（約 ${ex.reps} 下）` : ''}</span>
+              <span>${ex.sets} 輪 × ${ex.workSec || ex.seconds || 30} 秒</span>
             </div>
           </div>
+          <button class="btn-sm" onclick="openVideoDemo('${escapeHtml(ex.name)}', event)">示範</button>
         </div>
       `).join('');
     }
